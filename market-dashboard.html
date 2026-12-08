@@ -1,0 +1,2635 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MARKET//PULSE</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --panel: #0d1117;
+      --panel-2: #11161d;
+      --line: #202733;
+      --line-soft: #171d26;
+      --text: #edf3fa;
+      --muted: #7f8997;
+      --green: #56dfa2;
+      --red: #ff6b78;
+      --blue: #70a7ff;
+      --yellow: #d9bd72;
+    }
+    * { box-sizing: border-box; }
+    html {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 74% 8%, rgba(61, 102, 160, .08), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    button, input { font: inherit; }
+    .app { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh;
+      border-right: 1px solid var(--line);
+      background: rgba(8, 11, 15, .96);
+      padding: 22px 14px;
+      display: flex; flex-direction: column;
+    }
+    .brand { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+    .brand-mark {
+      width: 30px; height: 30px; border: 1px solid #354151; border-radius: 8px;
+      display: grid; place-items: center; color: var(--green);
+      box-shadow: inset 0 0 16px rgba(86,223,162,.05);
+      font-weight: 900; font-size: 13px;
+    }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: .12em; }
+    .brand-name span { color: var(--green); }
+    .nav { margin-top: 26px; display: grid; gap: 4px; }
+    .nav-item {
+      height: 42px; border: 0; border-radius: 8px; background: transparent;
+      color: var(--muted); display: flex; align-items: center; gap: 11px;
+      padding: 0 12px; cursor: pointer; text-align: left;
+    }
+    .nav-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .nav-item.active { color: var(--text); background: #151a21; }
+    .nav-item:disabled { cursor: not-allowed; opacity: .48; }
+    .nav-item.active::before {
+      content: ""; position: absolute; left: 0; width: 2px; height: 24px;
+      background: var(--green); border-radius: 0 3px 3px 0;
+    }
+    .sidebar-bottom { margin-top: auto; }
+    .market-status {
+      border: 1px solid var(--line-soft); border-radius: 9px; padding: 11px;
+      color: var(--muted); font-size: 10px; line-height: 1.7;
+    }
+    .market-status strong { color: var(--green); float: right; }
+    .main { min-width: 0; }
+    .topbar {
+      height: 68px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; padding: 0 26px; gap: 18px;
+    }
+    .search {
+      width: min(330px, 32vw); height: 38px; border: 1px solid var(--line);
+      border-radius: 8px; background: #0a0d12; display: flex; align-items: center;
+      padding: 0 11px; color: var(--muted);
+    }
+    .search svg { width: 15px; margin-right: 8px; }
+    .search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 12px; }
+    .live { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .language-select {
+      height: 32px; border: 1px solid var(--line); border-radius: 7px;
+      background: #0d1117; color: var(--text); padding: 0 8px;
+      font-size: 10px; outline: none;
+    }
+    .settings-button {
+      height: 32px; border: 1px solid var(--line); border-radius: 7px;
+      background: #0d1117; color: var(--text); padding: 0 10px;
+      font-size: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .settings-button:hover { border-color: #49627a; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .clock { color: var(--text); min-width: 94px; text-align: right; font-variant-numeric: tabular-nums; }
+    .content { padding: 22px 26px 34px; max-width: 1500px; margin: auto; }
+    .ticker {
+      display: grid; grid-template-columns: repeat(5, minmax(145px, 1fr));
+      border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+      background: var(--panel);
+    }
+    .ticker-card {
+      min-width: 0; padding: 13px 14px 12px; border-right: 1px solid var(--line);
+      cursor: pointer; transition: background .15s;
+    }
+    .ticker-card:nth-child(5n) { border-right: 0; }
+    .ticker-card:last-child { border-right: 0; }
+    .ticker-card:hover, .ticker-card.active { background: #121720; }
+    .ticker-name { color: var(--muted); font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+    .ticker-value { margin-top: 7px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .ticker-value strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .change { font-size: 11px; white-space: nowrap; }
+    .positive { color: var(--green); } .negative { color: var(--red); }
+    .grid {
+      display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(280px, .68fr);
+      gap: 14px; margin-top: 14px;
+    }
+    .panel { border: 1px solid var(--line); border-radius: 11px; background: rgba(13,17,23,.92); }
+    .chart-panel { min-height: 410px; padding: 18px 18px 12px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .asset-title { display: flex; align-items: center; gap: 9px; }
+    .asset-icon { width: 34px; height: 34px; border: 1px solid #31404d; border-radius: 50%; display: grid; place-items: center; color: var(--blue); font-size: 12px; }
+    .asset-title h2 { margin: 0; font-size: 14px; }
+    .asset-title p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .periods { display: flex; gap: 3px; }
+    .period {
+      width: 38px; height: 28px; border: 0; border-radius: 6px; background: transparent;
+      color: var(--muted); font-size: 10px; cursor: pointer;
+    }
+    .period.active { background: #202733; color: var(--text); }
+    .quote { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 4px; }
+    .quote strong { font-size: 32px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .quote span { font-size: 12px; }
+    #mainChart { width: 100%; height: 290px; display: block; }
+    .watch-panel { height: 410px; overflow: hidden; }
+    .watch-head { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); }
+    .watch-head h3 { margin: 0; font-size: 12px; }
+    .watch-tabs { display: flex; gap: 12px; }
+    .watch-tab { border: 0; background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; padding: 4px 0; }
+    .watch-tab.active { color: var(--text); border-bottom: 1px solid var(--green); }
+    .watch-row {
+      display: grid; grid-template-columns: 1.1fr .85fr .65fr; align-items: center;
+      height: 59px; padding: 0 16px; border-bottom: 1px solid var(--line-soft);
+      cursor: pointer; transition: background .15s;
+    }
+    .watch-row:hover { background: #11161d; }
+    .watch-empty { padding: 18px 16px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .watch-name strong { display: block; font-size: 12px; }
+    .watch-name span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .watch-price { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .watch-change { text-align: right; font-size: 10px; }
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .heat-panel, .news-panel { height: 238px; padding: 16px; overflow: hidden; }
+    .small-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .small-head h3 { margin: 0; font-size: 12px; }
+    .small-head span { color: var(--muted); font-size: 9px; }
+    .heatmap { display: grid; grid-template-columns: 1.45fr 1fr 1fr; grid-template-rows: 86px 86px; gap: 5px; }
+    .heat {
+      border: 1px solid rgba(255,255,255,.035); border-radius: 7px; display: flex;
+      flex-direction: column; justify-content: center; padding: 10px;
+    }
+    .heat:first-child { grid-row: 1 / 3; }
+    .heat strong { font-size: 12px; } .heat span { margin-top: 5px; font-size: 10px; }
+    .heat.up { background: linear-gradient(135deg, rgba(86,223,162,.25), rgba(86,223,162,.07)); }
+    .heat.down { background: linear-gradient(135deg, rgba(255,107,120,.24), rgba(255,107,120,.06)); }
+    .news-list { display: grid; }
+    .news {
+      display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: start;
+      padding: 9px 0; border-bottom: 1px solid var(--line-soft);
+    }
+    .news:last-child { border-bottom: 0; }
+    .news-time { color: var(--muted); font-size: 9px; }
+    .news-title { font-size: 11px; line-height: 1.45; }
+    .news-tag { color: var(--blue); font-size: 9px; margin-left: 5px; }
+    .chart-modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; background: rgba(3, 5, 8, .82);
+      backdrop-filter: blur(10px);
+    }
+    .chart-modal.open { display: flex; }
+    .detail-panel {
+      width: min(1180px, 96vw); max-height: 92vh;
+      border: 1px solid #303947; border-radius: 14px;
+      background: #0b0f14; box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+      overflow-y: auto;
+    }
+    .detail-head {
+      height: 68px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .detail-title { display: flex; align-items: center; gap: 11px; }
+    .detail-title h2 { margin: 0; font-size: 16px; }
+    .detail-title p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .detail-actions { display: flex; align-items: center; gap: 8px; }
+    .detail-close {
+      width: 34px; height: 34px; border: 1px solid var(--line);
+      border-radius: 8px; background: #11161d; color: var(--text);
+      cursor: pointer; font-size: 18px;
+    }
+    .detail-share {
+      height: 34px; border: 1px solid var(--line);
+      border-radius: 8px; background: #11161d; color: var(--text);
+      cursor: pointer; font-size: 10px; padding: 0 10px;
+    }
+    .detail-body { padding: 18px 20px 20px; }
+    .detail-quote { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .detail-quote strong { font-size: 38px; font-variant-numeric: tabular-nums; }
+    .detail-quote span { font-size: 12px; }
+    .detail-periods { margin-bottom: 8px; justify-content: flex-end; }
+    #detailChart {
+      width: 100%; height: min(58vh, 520px); min-height: 330px;
+      display: block; border-radius: 8px;
+      background: linear-gradient(180deg, rgba(17,22,29,.55), rgba(9,12,16,.2));
+    }
+    .detail-chart-wrap { position: relative; }
+    .detail-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .detail-news {
+      min-height: 330px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(12,16,22,.72);
+      overflow: hidden;
+    }
+    .detail-news-head {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .detail-news-head h3 { margin: 0; font-size: 11px; }
+    .detail-news-head span { color: var(--muted); font-size: 9px; }
+    .detail-news-list { padding: 4px 12px 8px; }
+    .detail-news-item {
+      display: block;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .detail-news-item:last-child { border-bottom: 0; }
+    .detail-news-item:hover .detail-news-title { color: var(--blue); }
+    .detail-news-source { color: var(--muted); font-size: 9px; }
+    .detail-news-title {
+      display: block;
+      margin-top: 4px;
+      font-size: 10px;
+      line-height: 1.45;
+      transition: color .15s;
+    }
+    .detail-news-loading {
+      color: var(--muted);
+      font-size: 10px;
+      padding: 14px 12px;
+    }
+    .detail-comments {
+      margin-top: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(12,16,22,.72);
+      overflow: hidden;
+    }
+    .detail-comments-head {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .detail-comments-head h3 { margin: 0; font-size: 11px; }
+    .detail-comments-head span { color: var(--muted); font-size: 9px; }
+    .comment-compose { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; }
+    .comment-input {
+      min-width: 0; height: 38px; border: 1px solid var(--line);
+      border-radius: 7px; background: #080b10; color: var(--text);
+      padding: 0 10px; outline: none;
+    }
+    .comment-input:focus { border-color: #49627a; }
+    .comment-send {
+      height: 38px; border: 1px solid #3a4a5a; border-radius: 7px;
+      background: #151c24; color: var(--text); padding: 0 13px;
+      cursor: pointer; font-weight: 700; font-size: 10px;
+    }
+    .comment-send:disabled { opacity: .55; cursor: wait; }
+    .comment-list { max-height: 180px; overflow-y: auto; padding: 0 12px 8px; }
+    .comment-item { padding: 9px 0; border-top: 1px solid var(--line-soft); }
+    .comment-meta { color: var(--muted); font-size: 9px; display: flex; justify-content: space-between; }
+    .comment-text { margin-top: 5px; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .comment-empty { color: var(--muted); font-size: 10px; padding: 10px 0; }
+    .detail-tooltip {
+      position: absolute; display: none; z-index: 2;
+      min-width: 110px; border: 1px solid #344150;
+      border-radius: 7px; background: rgba(8, 12, 17, .96);
+      color: var(--text); padding: 7px 9px;
+      font-size: 10px; line-height: 1.55; pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .detail-news-legend {
+      position: absolute;
+      top: 8px;
+      left: 18px;
+      z-index: 1;
+      border: 1px solid rgba(112,167,255,.25);
+      border-radius: 6px;
+      background: rgba(8,12,17,.88);
+      color: #a9c7ff;
+      padding: 4px 7px;
+      font-size: 9px;
+      pointer-events: none;
+    }
+    .settings-modal {
+      position: fixed; inset: 0; z-index: 120;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(3,5,8,.82);
+      backdrop-filter: blur(8px);
+    }
+    .settings-modal.open { display: flex; }
+    .settings-panel {
+      width: min(640px, 96vw); max-height: 90vh; overflow-y: auto;
+      border: 1px solid #303947; border-radius: 12px;
+      background: #0b0f14; box-shadow: 0 24px 80px rgba(0,0,0,.55);
+    }
+    .settings-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+    }
+    .settings-head h2 { margin: 0; font-size: 14px; }
+    .settings-body { padding: 16px; }
+    .settings-section + .settings-section { margin-top: 20px; }
+    .settings-section h3 { margin: 0 0 8px; font-size: 11px; }
+    .settings-note { margin: 6px 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .settings-option { display: flex; align-items: center; gap: 9px; font-size: 11px; cursor: pointer; }
+    .settings-option input, .settings-asset-option input { accent-color: var(--green); }
+    .settings-search {
+      width: 100%; height: 34px; margin: 8px 0;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: #080b10; color: var(--text); padding: 0 10px; outline: none;
+    }
+    .settings-assets {
+      max-height: 300px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 8px; border: 1px solid var(--line-soft); border-radius: 8px; padding: 8px;
+    }
+    .settings-asset-group {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px;
+    }
+    .settings-asset-group.is-empty { display: none; }
+    .settings-asset-group-title {
+      grid-column: 1 / -1; margin: 7px 0 2px; padding: 4px 6px;
+      border-bottom: 1px solid var(--line-soft); color: var(--muted);
+      font-size: 10px; font-weight: 700;
+    }
+    .settings-asset-option {
+      min-width: 0; display: flex; align-items: center; gap: 7px;
+      padding: 6px; border-radius: 5px; cursor: pointer;
+    }
+    .settings-asset-option.is-filtered-out { display: none; }
+    .settings-asset-option:hover { background: #11161d; }
+    .settings-asset-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+    .settings-asset-code { margin-left: auto; color: var(--muted); font-size: 9px; }
+    .comment-toast-stack {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 4;
+      width: min(280px, calc(100% - 24px));
+      display: grid;
+      gap: 7px;
+      pointer-events: none;
+    }
+    .comment-toast {
+      border: 1px solid rgba(112,167,255,.28);
+      border-radius: 8px;
+      background: rgba(10,14,20,.94);
+      box-shadow: 0 10px 30px rgba(0,0,0,.38);
+      padding: 8px 10px;
+      transform: translateY(8px);
+      opacity: 0;
+      animation: comment-toast-in 220ms ease forwards;
+    }
+    .comment-toast.out {
+      animation: comment-toast-out 220ms ease forwards;
+    }
+    .comment-toast-meta {
+      color: #8d9aaa;
+      font-size: 8px;
+      margin-bottom: 3px;
+    }
+    .comment-toast-text {
+      font-size: 10px;
+      line-height: 1.45;
+      max-height: 44px;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    @keyframes comment-toast-in {
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes comment-toast-out {
+      to { transform: translateY(6px); opacity: 0; }
+    }
+    .detail-stats {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 8px; margin-top: 12px;
+    }
+    .detail-stat { border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
+    .detail-stat span { display: block; color: var(--muted); font-size: 9px; margin-bottom: 5px; }
+    .detail-stat strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+    .detail-poll {
+      margin-top: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(12,16,22,.72);
+      padding: 12px;
+    }
+    .detail-poll-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .detail-poll-head h3 { margin: 0; font-size: 11px; }
+    .detail-poll-status { color: var(--muted); font-size: 9px; }
+    .poll-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .poll-button {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10151c;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 800;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .poll-button:hover { transform: translateY(-1px); }
+    .poll-buy { color: var(--green); }
+    .poll-sell { color: var(--red); }
+    .poll-button.selected.poll-buy {
+      border-color: rgba(86,223,162,.65);
+      background: rgba(86,223,162,.12);
+      box-shadow: inset 0 0 18px rgba(86,223,162,.05);
+    }
+    .poll-button.selected.poll-sell {
+      border-color: rgba(255,107,120,.65);
+      background: rgba(255,107,120,.12);
+      box-shadow: inset 0 0 18px rgba(255,107,120,.05);
+    }
+    .poll-bar {
+      height: 7px;
+      display: flex;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #222832;
+      margin-top: 10px;
+    }
+    .poll-buy-bar {
+      width: 50%;
+      background: var(--green);
+      transition: width .25s ease;
+    }
+    .poll-sell-bar {
+      width: 50%;
+      background: var(--red);
+      transition: width .25s ease;
+    }
+    .poll-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .poll-summary span:last-child { text-align: right; }
+    .poll-summary strong { color: var(--text); margin-left: 4px; }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 64px minmax(0, 1fr); }
+      .sidebar { padding-inline: 10px; }
+      .brand { padding: 0 7px; } .brand-name, .nav-item span, .market-status { display: none; }
+      .nav-item { justify-content: center; padding: 0; } .nav-item.active::before { left: 0; }
+      .ticker { grid-template-columns: repeat(3, 1fr); }
+      .ticker-card:nth-child(5n) { border-right: 1px solid var(--line); }
+      .ticker-card:nth-child(3n) { border-right: 0; } .ticker-card:nth-child(-n+6) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 820px) {
+      .app { display: block; }
+      .sidebar {
+        position: fixed; z-index: 50; top: auto; right: 0; bottom: 0; left: 0;
+        width: auto; height: 64px; padding: 4px 8px;
+        border-top: 1px solid var(--line); border-right: 0;
+        background: rgba(8, 11, 15, .98);
+      }
+      .brand, .sidebar-bottom { display: none; }
+      .nav {
+        height: 100%; margin: 0; display: flex;
+        align-items: center; justify-content: space-around; gap: 4px;
+      }
+      .nav-item {
+        height: 52px; flex: 1; flex-direction: column; justify-content: center;
+        gap: 3px; padding: 4px 2px; text-align: center;
+      }
+      .nav-item span { display: block; font-size: 9px; }
+      .nav-item.active::before { left: 0; width: 2px; height: 30px; }
+      .topbar { height: 58px; padding: 0 14px; }
+      .search { width: 44%; } .live span:not(.live-dot) { display: none; }
+      .content { padding: 14px 14px 82px; }
+      .ticker { grid-template-columns: repeat(2, 1fr); }
+      .ticker-card { border-bottom: 1px solid var(--line); }
+      .ticker-card:nth-child(2n) { border-right: 0; }
+      .grid, .bottom-grid { grid-template-columns: 1fr; }
+      .watch-panel { height: auto; }
+      .watch-row { height: 56px; }
+      .detail-stats { grid-template-columns: repeat(2, 1fr); }
+      .detail-stat:last-child { grid-column: 1 / -1; }
+      .detail-quote strong { font-size: 28px; }
+      #detailChart { height: 42vh; min-height: 260px; }
+      .detail-main-grid { grid-template-columns: 1fr; }
+      .detail-news { min-height: 0; max-height: 220px; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">M//</div><div class="brand-name">MARKET<span>PULSE</span></div></div>
+      <nav class="nav">
+        <button class="nav-item active" type="button" data-nav-target="homeSection" aria-label="概要"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>マーケット</span></button>
+        <button class="nav-item" type="button" data-nav-target="watchSection" aria-label="ウォッチリスト"><svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-4 3 3 5-7"/></svg><span>ウォッチリスト</span></button>
+        <button class="nav-item" type="button" data-nav-target="newsSection" aria-label="ニュース"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>ニュース</span></button>
+        <button class="nav-item" type="button" disabled title="アラート機能は未実装です" aria-label="アラート"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>アラート</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="market-status">MARKET STATUS<strong id="marketStatus">OPEN</strong><br><span id="utcLabel">UTC</span></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="searchInput" type="search" placeholder="銘柄・指数・通貨を検索">
+        </label>
+        <select class="language-select" id="languageSelect" aria-label="表示言語">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+        </select>
+        <button class="settings-button" id="settingsOpen" type="button">⚙ 設定</button>
+        <div class="live"><span class="live-dot"></span><span>リアルタイム更新</span><span class="clock" id="clock">--:--:--</span></div>
+      </header>
+
+      <div class="content">
+        <section class="grid" id="homeSection">
+          <article class="panel chart-panel">
+            <div class="panel-head">
+              <div class="asset-title">
+                <div class="asset-icon" id="assetIcon">JP</div>
+                <div><h2 id="assetName">日経平均</h2><p id="assetCode">N225 / 日本</p></div>
+              </div>
+              <div class="periods">
+                <button class="period active" data-period="1D">1D</button>
+                <button class="period" data-period="1W">1W</button>
+                <button class="period" data-period="1M">1M</button>
+                <button class="period" data-period="1Y">1Y</button>
+              </div>
+            </div>
+            <div class="quote"><strong id="mainPrice">52,964.58</strong><span class="positive" id="mainChange">+1.24% +648.32</span></div>
+            <canvas id="mainChart"></canvas>
+          </article>
+
+          <aside class="panel watch-panel" id="watchSection">
+            <div class="watch-head"><h3>ウォッチリスト</h3><div class="watch-tabs">
+              <button class="watch-tab active" data-watch-category="indices">主要指数</button>
+              <button class="watch-tab" data-watch-category="jp">日本株</button>
+              <button class="watch-tab" data-watch-category="us">米国株</button>
+              <button class="watch-tab" data-watch-category="other">その他</button>
+            </div></div>
+            <div id="watchList"></div>
+          </aside>
+        </section>
+
+        <section class="ticker" id="ticker"></section>
+
+        <section class="bottom-grid">
+          <article class="panel heat-panel">
+            <div class="small-head"><h3>セクター &amp; 世界市場</h3><span>前日比 / パフォーマンス</span></div>
+            <div class="heatmap">
+              <div class="heat up"><strong>NASDAQ</strong><span class="positive">+1.82%</span></div>
+              <div class="heat up"><strong>テクノロジー</strong><span class="positive">+2.14%</span></div>
+              <div class="heat down"><strong>エネルギー</strong><span class="negative">-0.42%</span></div>
+              <div class="heat up"><strong>Hang Seng</strong><span class="positive">+0.92%</span></div>
+              <div class="heat down"><strong>為替 EUR/USD</strong><span class="negative">-0.18%</span></div>
+            </div>
+          </article>
+          <article class="panel news-panel" id="newsSection">
+            <div class="small-head"><h3>マーケットニュース</h3><span>ライブフィード</span></div>
+            <div class="news-list">
+              <div class="news"><div class="news-time">23:24</div><div class="news-title">米国株、AI関連銘柄の買いで上昇<span class="news-tag">株式</span></div></div>
+              <div class="news"><div class="news-time">23:11</div><div class="news-title">円相場、介入警戒感から値動きが拡大<span class="news-tag">為替</span></div></div>
+              <div class="news"><div class="news-time">22:58</div><div class="news-title">原油価格、供給懸念を背景に反発<span class="news-tag">コモディティ</span></div></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="chart-modal" id="chartModal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <section class="detail-panel">
+      <header class="detail-head">
+        <div class="detail-title">
+          <div class="asset-icon" id="detailIcon">JP</div>
+          <div><h2 id="detailName">日経225</h2><p id="detailCode">N225 / リアルタイム</p></div>
+        </div>
+        <div class="detail-actions">
+          <div class="periods detail-periods">
+            <button class="period active" data-detail-period="1D">1D</button>
+            <button class="period" data-detail-period="1W">1W</button>
+            <button class="period" data-detail-period="1M">1M</button>
+            <button class="period" data-detail-period="1Y">1Y</button>
+          </div>
+          <button class="detail-share" id="detailShare" type="button">共有</button>
+          <button class="detail-close" id="detailClose" type="button" aria-label="閉じる">×</button>
+        </div>
+      </header>
+      <div class="detail-body">
+        <div class="detail-quote"><strong id="detailPrice">52,964.58</strong><span class="positive" id="detailChange">+1.24%</span></div>
+        <div class="detail-main-grid">
+          <div class="detail-chart-wrap">
+            <canvas id="detailChart"></canvas>
+            <div class="detail-tooltip" id="detailTooltip"></div>
+            <div class="detail-news-legend" id="detailNewsLegend">● NEWS / クリックで記事</div>
+            <div class="comment-toast-stack" id="commentToastStack" aria-live="polite"></div>
+          </div>
+          <aside class="detail-news">
+            <div class="detail-news-head"><h3>関連ニュース</h3><span id="detailNewsSource">リアルタイム</span></div>
+            <div class="detail-news-list" id="detailNewsList">
+              <div class="detail-news-loading">ニュースを取得中...</div>
+            </div>
+          </aside>
+        </div>
+        <div class="detail-stats">
+          <div class="detail-stat"><span>始値</span><strong id="detailOpen">--</strong></div>
+          <div class="detail-stat"><span>高値</span><strong id="detailHigh">--</strong></div>
+          <div class="detail-stat"><span>安値</span><strong id="detailLow">--</strong></div>
+          <div class="detail-stat"><span>終値</span><strong id="detailCloseValue">--</strong></div>
+          <div class="detail-stat"><span>出来高</span><strong id="detailVolume">--</strong></div>
+          <div class="detail-stat"><span>目標株価（平均）</span><strong id="detailTargetMean">--</strong></div>
+          <div class="detail-stat"><span>目標レンジ</span><strong id="detailTargetRange">--</strong></div>
+        </div>
+        <section class="detail-poll" aria-labelledby="pollTitle">
+          <div class="detail-poll-head">
+            <h3 id="pollTitle">この銘柄は買い？売り？</h3>
+            <span class="detail-poll-status" id="pollStatus">このパソコンのみ</span>
+          </div>
+          <div class="poll-actions">
+            <button class="poll-button poll-buy" id="pollBuy" type="button">買い <span id="pollBuyCount">0票</span></button>
+            <button class="poll-button poll-sell" id="pollSell" type="button">売り <span id="pollSellCount">0票</span></button>
+          </div>
+          <div class="poll-bar" aria-label="投票比率">
+            <div class="poll-buy-bar" id="pollBuyBar"></div>
+            <div class="poll-sell-bar" id="pollSellBar"></div>
+          </div>
+          <div class="poll-summary">
+            <span><span id="pollBuyLabel">買い</span><strong id="pollBuyPercent">50%</strong></span>
+            <span><span id="pollSellLabel">売り</span><strong id="pollSellPercent">50%</strong></span>
+          </div>
+        </section>
+        <section class="detail-comments">
+          <div class="detail-comments-head">
+            <h3>匿名コメント</h3>
+            <span id="commentStatus">保存先未設定</span>
+          </div>
+          <form class="comment-compose" id="commentForm">
+            <input class="comment-input" id="commentInput" type="text" maxlength="300" placeholder="この銘柄について匿名でコメント..." autocomplete="off">
+            <button class="comment-send" id="commentSend" type="submit">投稿</button>
+          </form>
+          <div class="comment-list" id="commentList"><div class="comment-empty">コメントはまだありません</div></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div class="settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <section class="settings-panel">
+      <header class="settings-head">
+        <h2 id="settingsTitle">カスタマイズ</h2>
+        <button class="detail-close" id="settingsClose" type="button" aria-label="閉じる">×</button>
+      </header>
+      <div class="settings-body">
+        <section class="settings-section">
+          <h3 id="settingsChartHeading">チャート</h3>
+          <label class="settings-option">
+            <input id="newsMarkersToggle" type="checkbox">
+            <span id="newsMarkersLabel">チャートにNEWSマーカーを表示</span>
+          </label>
+          <p class="settings-note" id="newsMarkersNote">設定はこのブラウザーに保存されます。</p>
+        </section>
+        <section class="settings-section">
+          <h3 id="settingsWatchHeading">自分のウォッチリスト</h3>
+          <p class="settings-note" id="settingsWatchNote">選んだ銘柄は市場ごとのタブに表示されます。初期表示は主要指数です。価格の自動更新は最大20銘柄です。</p>
+          <input class="settings-search" id="settingsAssetSearch" type="search" placeholder="銘柄を検索">
+          <div class="settings-assets" id="settingsAssetList"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script src="./supabase-config.js"></script>
+  <script>
+    const markets = [
+      { name: "日経225", code: "N225", value: 52964.58, change: 1.24, icon: "JP" },
+      { name: "S&P 500", code: "SPX", value: 6849.72, change: 0.81, icon: "US" },
+      { name: "NASDAQ", code: "IXIC", value: 23882.16, change: 1.82, icon: "NA" },
+      { name: "ユーロ株50", code: "STOXX50", value: 5486.20, change: 0.76, icon: "EU" },
+      { name: "DAX", code: "GDAXI", value: 24398.50, change: 0.63, icon: "DE" },
+      { name: "ドル円", code: "USD/JPY", value: 156.42, change: 0.32, icon: "FX" },
+      { name: "ユーロドル", code: "EUR/USD", value: 1.1642, change: -0.18, icon: "EU" },
+      { name: "CAC40", code: "FCHI", value: 8087.41, change: 0.48, icon: "FR" },
+      { name: "Hang Seng", code: "HSI", value: 26441.15, change: 0.92, icon: "HK" },
+      { name: "上海総合", code: "SSEC", value: 3881.46, change: 0.35, icon: "CN" },
+      { name: "台湾加権", code: "TWII", value: 27173.96, change: 0.68, icon: "TW" },
+      { name: "KOSPI", code: "KS11", value: 4122.75, change: 1.14, icon: "KR" },
+      { name: "STI", code: "STI", value: 4531.28, change: 0.41, icon: "SG" },
+      { name: "S&P/ASX200", code: "AXJO", value: 8617.30, change: 0.27, icon: "AU" },
+      { name: "ビットコイン", code: "BTC/USD", value: 94218.6, change: -0.46, icon: "₿" },
+      { name: "金先物", code: "XAU/USD", value: 2086.40, change: 0.57, icon: "AU" },
+      { name: "トヨタ", code: "7203", value: 3215, change: 0.88, icon: "JP" },
+      { name: "ソフトバンクG", code: "9984", value: 8452, change: -1.16, icon: "JP" },
+      { name: "NVIDIA", code: "NVDA", value: 186.47, change: 2.31, icon: "US" },
+      { name: "Apple", code: "AAPL", value: 278.12, change: 0.64, icon: "US" }
+    ];
+    const baseMarketCount = markets.length;
+    const extendedEquities = [
+      { name: "ソニーグループ", code: "6758", symbol: "6758.T", icon: "JP" },
+      { name: "日立製作所", code: "6501", symbol: "6501.T", icon: "JP" },
+      { name: "ファーストリテイリング", code: "9983", symbol: "9983.T", icon: "JP" },
+      { name: "三菱UFJ", code: "8306", symbol: "8306.T", icon: "JP" },
+      { name: "三井住友FG", code: "8316", symbol: "8316.T", icon: "JP" },
+      { name: "東京エレクトロン", code: "8035", symbol: "8035.T", icon: "JP" },
+      { name: "アドバンテスト", code: "6857", symbol: "6857.T", icon: "JP" },
+      { name: "任天堂", code: "7974", symbol: "7974.T", icon: "JP" },
+      { name: "NTT", code: "9432", symbol: "9432.T", icon: "JP" },
+      { name: "KDDI", code: "9433", symbol: "9433.T", icon: "JP" },
+      { name: "リクルートHD", code: "6098", symbol: "6098.T", icon: "JP" },
+      { name: "キーエンス", code: "6861", symbol: "6861.T", icon: "JP" },
+      { name: "三菱重工", code: "7011", symbol: "7011.T", icon: "JP" },
+      { name: "三菱商事", code: "8058", symbol: "8058.T", icon: "JP" },
+      { name: "伊藤忠商事", code: "8001", symbol: "8001.T", icon: "JP" },
+      { name: "日産自動車", code: "7201", symbol: "7201.T", icon: "JP" },
+      { name: "いすゞ自動車", code: "7202", symbol: "7202.T", icon: "JP" },
+      { name: "日野自動車", code: "7205", symbol: "7205.T", icon: "JP" },
+      { name: "マツダ", code: "7261", symbol: "7261.T", icon: "JP" },
+      { name: "スズキ", code: "7269", symbol: "7269.T", icon: "JP" },
+      { name: "SUBARU", code: "7270", symbol: "7270.T", icon: "JP" },
+      { name: "ヤマハ発動機", code: "7272", symbol: "7272.T", icon: "JP" },
+      { name: "川崎重工業", code: "7012", symbol: "7012.T", icon: "JP" },
+      { name: "IHI", code: "7013", symbol: "7013.T", icon: "JP" },
+      { name: "三菱電機", code: "6503", symbol: "6503.T", icon: "JP" },
+      { name: "富士電機", code: "6504", symbol: "6504.T", icon: "JP" },
+      { name: "安川電機", code: "6506", symbol: "6506.T", icon: "JP" },
+      { name: "ソシオネクスト", code: "6526", symbol: "6526.T", icon: "JP" },
+      { name: "ニデック", code: "6594", symbol: "6594.T", icon: "JP" },
+      { name: "NEC", code: "6701", symbol: "6701.T", icon: "JP" },
+      { name: "富士通", code: "6702", symbol: "6702.T", icon: "JP" },
+      { name: "セイコーエプソン", code: "6724", symbol: "6724.T", icon: "JP" },
+      { name: "パナソニックHD", code: "6752", symbol: "6752.T", icon: "JP" },
+      { name: "シャープ", code: "6753", symbol: "6753.T", icon: "JP" },
+      { name: "TDK", code: "6762", symbol: "6762.T", icon: "JP" },
+      { name: "アルプスアルパイン", code: "6770", symbol: "6770.T", icon: "JP" },
+      { name: "横河電機", code: "6841", symbol: "6841.T", icon: "JP" },
+      { name: "アズビル", code: "6845", symbol: "6845.T", icon: "JP" },
+      { name: "日本マイクロニクス", code: "6871", symbol: "6871.T", icon: "JP" },
+      { name: "レーザーテック", code: "6920", symbol: "6920.T", icon: "JP" },
+      { name: "ローム", code: "6963", symbol: "6963.T", icon: "JP" },
+      { name: "京セラ", code: "6971", symbol: "6971.T", icon: "JP" },
+      { name: "村田製作所", code: "6981", symbol: "6981.T", icon: "JP" },
+      { name: "日東電工", code: "6988", symbol: "6988.T", icon: "JP" },
+      { name: "ニコン", code: "7731", symbol: "7731.T", icon: "JP" },
+      { name: "オリンパス", code: "7733", symbol: "7733.T", icon: "JP" },
+      { name: "SCREEN HD", code: "7735", symbol: "7735.T", icon: "JP" },
+      { name: "HOYA", code: "7741", symbol: "7741.T", icon: "JP" },
+      { name: "朝日インテック", code: "7747", symbol: "7747.T", icon: "JP" },
+      { name: "リコー", code: "7752", symbol: "7752.T", icon: "JP" },
+      { name: "バンダイナムコHD", code: "7832", symbol: "7832.T", icon: "JP" },
+      { name: "富士フイルムHD", code: "4901", symbol: "4901.T", icon: "JP" },
+      { name: "資生堂", code: "4911", symbol: "4911.T", icon: "JP" },
+      { name: "花王", code: "4452", symbol: "4452.T", icon: "JP" },
+      { name: "アステラス製薬", code: "4503", symbol: "4503.T", icon: "JP" },
+      { name: "住友ファーマ", code: "4506", symbol: "4506.T", icon: "JP" },
+      { name: "塩野義製薬", code: "4507", symbol: "4507.T", icon: "JP" },
+      { name: "エーザイ", code: "4523", symbol: "4523.T", icon: "JP" },
+      { name: "小野薬品工業", code: "4528", symbol: "4528.T", icon: "JP" },
+      { name: "テルモ", code: "4543", symbol: "4543.T", icon: "JP" },
+      { name: "第一三共", code: "4568", symbol: "4568.T", icon: "JP" },
+      { name: "大塚HD", code: "4578", symbol: "4578.T", icon: "JP" },
+      { name: "アサヒグループHD", code: "2502", symbol: "2502.T", icon: "JP" },
+      { name: "キリンHD", code: "2503", symbol: "2503.T", icon: "JP" },
+      { name: "ヤクルト本社", code: "2267", symbol: "2267.T", icon: "JP" },
+      { name: "明治HD", code: "2269", symbol: "2269.T", icon: "JP" },
+      { name: "キッコーマン", code: "2801", symbol: "2801.T", icon: "JP" },
+      { name: "味の素", code: "2802", symbol: "2802.T", icon: "JP" },
+      { name: "キユーピー", code: "2809", symbol: "2809.T", icon: "JP" },
+      { name: "日清製粉G本社", code: "2002", symbol: "2002.T", icon: "JP" },
+      { name: "ライオン", code: "4912", symbol: "4912.T", icon: "JP" },
+      { name: "コーセー", code: "4922", symbol: "4922.T", icon: "JP" },
+      { name: "ユニ・チャーム", code: "8113", symbol: "8113.T", icon: "JP" },
+      { name: "ZOZO", code: "3092", symbol: "3092.T", icon: "JP" },
+      { name: "イオン", code: "8267", symbol: "8267.T", icon: "JP" },
+      { name: "ニトリHD", code: "9843", symbol: "9843.T", icon: "JP" },
+      { name: "パン・パシフィック", code: "7532", symbol: "7532.T", icon: "JP" },
+      { name: "良品計画", code: "7453", symbol: "7453.T", icon: "JP" },
+      { name: "マツキヨココカラ", code: "3088", symbol: "3088.T", icon: "JP" },
+      { name: "すかいらーくHD", code: "3197", symbol: "3197.T", icon: "JP" },
+      { name: "住友商事", code: "8053", symbol: "8053.T", icon: "JP" },
+      { name: "三井物産", code: "8031", symbol: "8031.T", icon: "JP" },
+      { name: "丸紅", code: "8002", symbol: "8002.T", icon: "JP" },
+      { name: "豊田通商", code: "8015", symbol: "8015.T", icon: "JP" },
+      { name: "双日", code: "2768", symbol: "2768.T", icon: "JP" },
+      { name: "りそなHD", code: "8308", symbol: "8308.T", icon: "JP" },
+      { name: "三井住友トラストG", code: "8309", symbol: "8309.T", icon: "JP" },
+      { name: "ゆうちょ銀行", code: "7182", symbol: "7182.T", icon: "JP" },
+      { name: "コンコルディアFG", code: "7186", symbol: "7186.T", icon: "JP" },
+      { name: "野村HD", code: "8604", symbol: "8604.T", icon: "JP" },
+      { name: "大和証券G本社", code: "8601", symbol: "8601.T", icon: "JP" },
+      { name: "SOMPO HD", code: "8630", symbol: "8630.T", icon: "JP" },
+      { name: "MS&AD", code: "8725", symbol: "8725.T", icon: "JP" },
+      { name: "第一生命HD", code: "8750", symbol: "8750.T", icon: "JP" },
+      { name: "T&D HD", code: "8795", symbol: "8795.T", icon: "JP" },
+      { name: "三井不動産", code: "8801", symbol: "8801.T", icon: "JP" },
+      { name: "三菱地所", code: "8802", symbol: "8802.T", icon: "JP" },
+      { name: "住友不動産", code: "8830", symbol: "8830.T", icon: "JP" },
+      { name: "JR西日本", code: "9021", symbol: "9021.T", icon: "JP" },
+      { name: "JR東海", code: "9022", symbol: "9022.T", icon: "JP" },
+      { name: "東京メトロ", code: "9023", symbol: "9023.T", icon: "JP" },
+      { name: "西武HD", code: "9024", symbol: "9024.T", icon: "JP" },
+      { name: "東急", code: "9005", symbol: "9005.T", icon: "JP" },
+      { name: "小田急電鉄", code: "9007", symbol: "9007.T", icon: "JP" },
+      { name: "近鉄GHD", code: "9041", symbol: "9041.T", icon: "JP" },
+      { name: "日本郵船", code: "9101", symbol: "9101.T", icon: "JP" },
+      { name: "商船三井", code: "9104", symbol: "9104.T", icon: "JP" },
+      { name: "川崎汽船", code: "9107", symbol: "9107.T", icon: "JP" },
+      { name: "日本航空", code: "9201", symbol: "9201.T", icon: "JP" },
+      { name: "ANA HD", code: "9202", symbol: "9202.T", icon: "JP" },
+      { name: "東京ガス", code: "9531", symbol: "9531.T", icon: "JP" },
+      { name: "大阪ガス", code: "9532", symbol: "9532.T", icon: "JP" },
+      { name: "東京電力HD", code: "9501", symbol: "9501.T", icon: "JP" },
+      { name: "中部電力", code: "9502", symbol: "9502.T", icon: "JP" },
+      { name: "関西電力", code: "9503", symbol: "9503.T", icon: "JP" },
+      { name: "中国電力", code: "9504", symbol: "9504.T", icon: "JP" },
+      { name: "東北電力", code: "9506", symbol: "9506.T", icon: "JP" },
+      { name: "九州電力", code: "9508", symbol: "9508.T", icon: "JP" },
+      { name: "J-POWER", code: "9513", symbol: "9513.T", icon: "JP" },
+      { name: "楽天グループ", code: "4755", symbol: "4755.T", icon: "JP" },
+      { name: "LY", code: "4689", symbol: "4689.T", icon: "JP" },
+      { name: "ネクソン", code: "3659", symbol: "3659.T", icon: "JP" },
+      { name: "ガンホー", code: "3765", symbol: "3765.T", icon: "JP" },
+      { name: "SHIFT", code: "3697", symbol: "3697.T", icon: "JP" },
+      { name: "オービック", code: "4684", symbol: "4684.T", icon: "JP" },
+      { name: "野村総合研究所", code: "4307", symbol: "4307.T", icon: "JP" },
+      { name: "M3", code: "2413", symbol: "2413.T", icon: "JP" },
+      { name: "ディー・エヌ・エー", code: "2432", symbol: "2432.T", icon: "JP" },
+      { name: "サイバーエージェント", code: "4751", symbol: "4751.T", icon: "JP" },
+      { name: "サイボウズ", code: "4776", symbol: "4776.T", icon: "JP" },
+      { name: "DMG森精機", code: "6141", symbol: "6141.T", icon: "JP" },
+      { name: "豊田自動織機", code: "6201", symbol: "6201.T", icon: "JP" },
+      { name: "SMC", code: "6273", symbol: "6273.T", icon: "JP" },
+      { name: "小松製作所", code: "6301", symbol: "6301.T", icon: "JP" },
+      { name: "住友重機械工業", code: "6302", symbol: "6302.T", icon: "JP" },
+      { name: "日立建機", code: "6305", symbol: "6305.T", icon: "JP" },
+      { name: "クボタ", code: "6326", symbol: "6326.T", icon: "JP" },
+      { name: "ダイフク", code: "6383", symbol: "6383.T", icon: "JP" },
+      { name: "日本精工", code: "6471", symbol: "6471.T", icon: "JP" },
+      { name: "デンソー", code: "6902", symbol: "6902.T", icon: "JP" },
+      { name: "日本製鉄", code: "5401", symbol: "5401.T", icon: "JP" },
+      { name: "JFE HD", code: "5411", symbol: "5411.T", icon: "JP" },
+      { name: "三菱マテリアル", code: "5711", symbol: "5711.T", icon: "JP" },
+      { name: "住友電気工業", code: "5802", symbol: "5802.T", icon: "JP" },
+      { name: "フジクラ", code: "5803", symbol: "5803.T", icon: "JP" },
+      { name: "ホンダ", code: "7267", symbol: "7267.T", icon: "JP" },
+      { name: "武田薬品", code: "4502", symbol: "4502.T", icon: "JP" },
+      { name: "信越化学", code: "4063", symbol: "4063.T", icon: "JP" },
+      { name: "JR東日本", code: "9020", symbol: "9020.T", icon: "JP" },
+      { name: "東京海上HD", code: "8766", symbol: "8766.T", icon: "JP" },
+      { name: "ブリヂストン", code: "5108", symbol: "5108.T", icon: "JP" },
+      { name: "日本たばこ産業", code: "2914", symbol: "2914.T", icon: "JP" },
+      { name: "ダイキン工業", code: "6367", symbol: "6367.T", icon: "JP" },
+      { name: "キヤノン", code: "7751", symbol: "7751.T", icon: "JP" },
+      { name: "ファナック", code: "6954", symbol: "6954.T", icon: "JP" },
+      { name: "中外製薬", code: "4519", symbol: "4519.T", icon: "JP" },
+      { name: "オリエンタルランド", code: "4661", symbol: "4661.T", icon: "JP" },
+      { name: "ソフトバンク", code: "9434", symbol: "9434.T", icon: "JP" },
+      { name: "ルネサス", code: "6723", symbol: "6723.T", icon: "JP" },
+      { name: "みずほFG", code: "8411", symbol: "8411.T", icon: "JP" },
+      { name: "Microsoft", code: "MSFT", symbol: "MSFT", icon: "US" },
+      { name: "Amazon", code: "AMZN", symbol: "AMZN", icon: "US" },
+      { name: "Alphabet", code: "GOOGL", symbol: "GOOGL", icon: "US" },
+      { name: "Meta", code: "META", symbol: "META", icon: "US" },
+      { name: "Tesla", code: "TSLA", symbol: "TSLA", icon: "US" },
+      { name: "Broadcom", code: "AVGO", symbol: "AVGO", icon: "US" },
+      { name: "AMD", code: "AMD", symbol: "AMD", icon: "US" },
+      { name: "Intel", code: "INTC", symbol: "INTC", icon: "US" },
+      { name: "JPMorgan", code: "JPM", symbol: "JPM", icon: "US" },
+      { name: "Visa", code: "V", symbol: "V", icon: "US" },
+      { name: "Walmart", code: "WMT", symbol: "WMT", icon: "US" },
+      { name: "Costco", code: "COST", symbol: "COST", icon: "US" },
+      { name: "Netflix", code: "NFLX", symbol: "NFLX", icon: "US" },
+      { name: "Oracle", code: "ORCL", symbol: "ORCL", icon: "US" },
+      { name: "Salesforce", code: "CRM", symbol: "CRM", icon: "US" },
+      { name: "Palantir", code: "PLTR", symbol: "PLTR", icon: "US" },
+      { name: "Coinbase", code: "COIN", symbol: "COIN", icon: "US" },
+      { name: "Alibaba", code: "BABA", symbol: "BABA", icon: "US" },
+      { name: "Exxon Mobil", code: "XOM", symbol: "XOM", icon: "US" },
+      { name: "Eli Lilly", code: "LLY", symbol: "LLY", icon: "US" },
+      { name: "TSMC", code: "TSM", symbol: "TSM", icon: "US" },
+      { name: "Qualcomm", code: "QCOM", symbol: "QCOM", icon: "US" },
+      { name: "Disney", code: "DIS", symbol: "DIS", icon: "US" },
+      { name: "Boeing", code: "BA", symbol: "BA", icon: "US" },
+      { name: "Caterpillar", code: "CAT", symbol: "CAT", icon: "US" },
+      { name: "Uber", code: "UBER", symbol: "UBER", icon: "US" },
+      { name: "Shopify", code: "SHOP", symbol: "SHOP", icon: "US" },
+      { name: "AbbVie", code: "ABBV", symbol: "ABBV", icon: "US" },
+      { name: "Home Depot", code: "HD", symbol: "HD", icon: "US" },
+      { name: "Coca-Cola", code: "KO", symbol: "KO", icon: "US" },
+      { name: "Procter & Gamble", code: "PG", symbol: "PG", icon: "US" },
+      { name: "Berkshire Hathaway B", code: "BRK-B", symbol: "BRK-B", icon: "US" },
+      { name: "Mastercard", code: "MA", symbol: "MA", icon: "US" },
+      { name: "Bank of America", code: "BAC", symbol: "BAC", icon: "US" },
+      { name: "Wells Fargo", code: "WFC", symbol: "WFC", icon: "US" },
+      { name: "Goldman Sachs", code: "GS", symbol: "GS", icon: "US" },
+      { name: "Morgan Stanley", code: "MS", symbol: "MS", icon: "US" },
+      { name: "Citigroup", code: "C", symbol: "C", icon: "US" },
+      { name: "American Express", code: "AXP", symbol: "AXP", icon: "US" },
+      { name: "BlackRock", code: "BLK", symbol: "BLK", icon: "US" },
+      { name: "Johnson & Johnson", code: "JNJ", symbol: "JNJ", icon: "US" },
+      { name: "Merck", code: "MRK", symbol: "MRK", icon: "US" },
+      { name: "Pfizer", code: "PFE", symbol: "PFE", icon: "US" },
+      { name: "Amgen", code: "AMGN", symbol: "AMGN", icon: "US" },
+      { name: "Gilead Sciences", code: "GILD", symbol: "GILD", icon: "US" },
+      { name: "Novo Nordisk", code: "NVO", symbol: "NVO", icon: "US" },
+      { name: "UnitedHealth", code: "UNH", symbol: "UNH", icon: "US" },
+      { name: "Abbott Laboratories", code: "ABT", symbol: "ABT", icon: "US" },
+      { name: "Thermo Fisher", code: "TMO", symbol: "TMO", icon: "US" },
+      { name: "Intuitive Surgical", code: "ISRG", symbol: "ISRG", icon: "US" },
+      { name: "Boston Scientific", code: "BSX", symbol: "BSX", icon: "US" },
+      { name: "Medtronic", code: "MDT", symbol: "MDT", icon: "US" },
+      { name: "Danaher", code: "DHR", symbol: "DHR", icon: "US" },
+      { name: "Regeneron", code: "REGN", symbol: "REGN", icon: "US" },
+      { name: "Bristol Myers Squibb", code: "BMY", symbol: "BMY", icon: "US" },
+      { name: "McDonald's", code: "MCD", symbol: "MCD", icon: "US" },
+      { name: "Starbucks", code: "SBUX", symbol: "SBUX", icon: "US" },
+      { name: "Nike", code: "NKE", symbol: "NKE", icon: "US" },
+      { name: "PepsiCo", code: "PEP", symbol: "PEP", icon: "US" },
+      { name: "Mondelez", code: "MDLZ", symbol: "MDLZ", icon: "US" },
+      { name: "Philip Morris", code: "PM", symbol: "PM", icon: "US" },
+      { name: "Colgate-Palmolive", code: "CL", symbol: "CL", icon: "US" },
+      { name: "Lowe's", code: "LOW", symbol: "LOW", icon: "US" },
+      { name: "Target", code: "TGT", symbol: "TGT", icon: "US" },
+      { name: "TJX Companies", code: "TJX", symbol: "TJX", icon: "US" },
+      { name: "Kroger", code: "KR", symbol: "KR", icon: "US" },
+      { name: "Adobe", code: "ADBE", symbol: "ADBE", icon: "US" },
+      { name: "Cisco", code: "CSCO", symbol: "CSCO", icon: "US" },
+      { name: "IBM", code: "IBM", symbol: "IBM", icon: "US" },
+      { name: "Applied Materials", code: "AMAT", symbol: "AMAT", icon: "US" },
+      { name: "Micron", code: "MU", symbol: "MU", icon: "US" },
+      { name: "Lam Research", code: "LRCX", symbol: "LRCX", icon: "US" },
+      { name: "KLA", code: "KLAC", symbol: "KLAC", icon: "US" },
+      { name: "Texas Instruments", code: "TXN", symbol: "TXN", icon: "US" },
+      { name: "Marvell Technology", code: "MRVL", symbol: "MRVL", icon: "US" },
+      { name: "Snowflake", code: "SNOW", symbol: "SNOW", icon: "US" },
+      { name: "ServiceNow", code: "NOW", symbol: "NOW", icon: "US" },
+      { name: "PayPal", code: "PYPL", symbol: "PYPL", icon: "US" },
+      { name: "Block", code: "XYZ", symbol: "XYZ", icon: "US" },
+      { name: "Palo Alto Networks", code: "PANW", symbol: "PANW", icon: "US" },
+      { name: "CrowdStrike", code: "CRWD", symbol: "CRWD", icon: "US" },
+      { name: "Fortinet", code: "FTNT", symbol: "FTNT", icon: "US" },
+      { name: "Datadog", code: "DDOG", symbol: "DDOG", icon: "US" },
+      { name: "Cloudflare", code: "NET", symbol: "NET", icon: "US" },
+      { name: "Zscaler", code: "ZS", symbol: "ZS", icon: "US" },
+      { name: "Intuit", code: "INTU", symbol: "INTU", icon: "US" },
+      { name: "Automatic Data Processing", code: "ADP", symbol: "ADP", icon: "US" },
+      { name: "Booking Holdings", code: "BKNG", symbol: "BKNG", icon: "US" },
+      { name: "Airbnb", code: "ABNB", symbol: "ABNB", icon: "US" },
+      { name: "DoorDash", code: "DASH", symbol: "DASH", icon: "US" },
+      { name: "Verizon", code: "VZ", symbol: "VZ", icon: "US" },
+      { name: "T-Mobile US", code: "TMUS", symbol: "TMUS", icon: "US" },
+      { name: "AT&T", code: "T", symbol: "T", icon: "US" },
+      { name: "Comcast", code: "CMCSA", symbol: "CMCSA", icon: "US" },
+      { name: "NextEra Energy", code: "NEE", symbol: "NEE", icon: "US" },
+      { name: "Duke Energy", code: "DUK", symbol: "DUK", icon: "US" },
+      { name: "ConocoPhillips", code: "COP", symbol: "COP", icon: "US" },
+      { name: "Chevron", code: "CVX", symbol: "CVX", icon: "US" },
+      { name: "SLB", code: "SLB", symbol: "SLB", icon: "US" },
+      { name: "GE Aerospace", code: "GE", symbol: "GE", icon: "US" },
+      { name: "Honeywell", code: "HON", symbol: "HON", icon: "US" },
+      { name: "RTX", code: "RTX", symbol: "RTX", icon: "US" },
+      { name: "Lockheed Martin", code: "LMT", symbol: "LMT", icon: "US" },
+      { name: "Deere & Company", code: "DE", symbol: "DE", icon: "US" },
+      { name: "FedEx", code: "FDX", symbol: "FDX", icon: "US" },
+      { name: "UPS", code: "UPS", symbol: "UPS", icon: "US" },
+      { name: "General Motors", code: "GM", symbol: "GM", icon: "US" },
+      { name: "Ford", code: "F", symbol: "F", icon: "US" },
+      { name: "Toyota Motor ADR", code: "TM", symbol: "TM", icon: "US" },
+      { name: "Sony Group ADR", code: "SONY", symbol: "SONY", icon: "US" },
+      { name: "GE HealthCare", code: "GEHC", symbol: "GEHC", icon: "US" },
+      { name: "Arista Networks", code: "ANET", symbol: "ANET", icon: "US" },
+      { name: "AppLovin", code: "APP", symbol: "APP", icon: "US" },
+      { name: "Arm Holdings", code: "ARM", symbol: "ARM", icon: "US" },
+      { name: "Strategy", code: "MSTR", symbol: "MSTR", icon: "US" },
+      { name: "Roblox", code: "RBLX", symbol: "RBLX", icon: "US" },
+      { name: "Reddit", code: "RDDT", symbol: "RDDT", icon: "US" },
+      { name: "Snap", code: "SNAP", symbol: "SNAP", icon: "US" },
+      { name: "Spotify", code: "SPOT", symbol: "SPOT", icon: "US" },
+      { name: "Trade Desk", code: "TTD", symbol: "TTD", icon: "US" },
+      { name: "Pinterest", code: "PINS", symbol: "PINS", icon: "US" },
+      { name: "Chipotle", code: "CMG", symbol: "CMG", icon: "US" },
+      { name: "MercadoLibre", code: "MELI", symbol: "MELI", icon: "US" },
+      { name: "Accenture", code: "ACN", symbol: "ACN", icon: "US" },
+      { name: "Dell Technologies", code: "DELL", symbol: "DELL", icon: "US" },
+      { name: "HP", code: "HPQ", symbol: "HPQ", icon: "US" },
+      { name: "GE Vernova", code: "GEV", symbol: "GEV", icon: "US" },
+      { name: "Carrier Global", code: "CARR", symbol: "CARR", icon: "US" },
+      { name: "Elevance Health", code: "ELV", symbol: "ELV", icon: "US" },
+      { name: "Centene", code: "CNC", symbol: "CNC", icon: "US" },
+      { name: "Constellation Energy", code: "CEG", symbol: "CEG", icon: "US" },
+      { name: "Exelon", code: "EXC", symbol: "EXC", icon: "US" },
+      { name: "Eaton", code: "ETN", symbol: "ETN", icon: "US" },
+      { name: "Parker-Hannifin", code: "PH", symbol: "PH", icon: "US" },
+      { name: "3M", code: "MMM", symbol: "MMM", icon: "US" },
+      { name: "General Dynamics", code: "GD", symbol: "GD", icon: "US" },
+      { name: "Northrop Grumman", code: "NOC", symbol: "NOC", icon: "US" },
+      { name: "Marriott International", code: "MAR", symbol: "MAR", icon: "US" },
+      { name: "Hilton Worldwide", code: "HLT", symbol: "HLT", icon: "US" },
+      { name: "American Airlines", code: "AAL", symbol: "AAL", icon: "US" },
+      { name: "Delta Air Lines", code: "DAL", symbol: "DAL", icon: "US" }
+    ];
+    markets.push(...extendedEquities.map(({name, code, icon}) => ({
+      name, code, icon, value: null, change: null
+    })));
+    const mainIndexCodes = new Set([
+      "N225", "SPX", "IXIC", "STOXX50", "GDAXI", "FCHI",
+      "HSI", "SSEC", "TWII", "KS11", "STI", "AXJO"
+    ]);
+    const japaneseStockCodes = new Set(
+      extendedEquities.filter(equity => equity.icon === "JP").map(equity => equity.code)
+    );
+    ["7203", "9984"].forEach(code => japaneseStockCodes.add(code));
+    const usStockCodes = new Set(
+      extendedEquities.filter(equity => equity.icon === "US").map(equity => equity.code)
+    );
+    ["NVDA", "AAPL"].forEach(code => usStockCodes.add(code));
+    function getWatchCategory(code) {
+      if (mainIndexCodes.has(code)) return "indices";
+      if (japaneseStockCodes.has(code)) return "jp";
+      if (usStockCodes.has(code)) return "us";
+      return "other";
+    }
+    const yahooSymbols = [
+      "%5EN225", "%5EGSPC", "%5EIXIC", "%5ESTOXX50E", "%5EGDAXI",
+      "JPY%3DX", "EURUSD%3DX", "%5EFCHI", "%5EHSI", "000001.SS",
+      "%5ETWII", "%5EKS11", "%5ESTI", "%5EAXJO", "BTC-USD", "GC%3DF",
+      "7203.T", "9984.T", "NVDA", "AAPL"
+    ];
+    yahooSymbols.push(...extendedEquities.map(equity => equity.symbol));
+    const liveChartSeries = [];
+    let activeMarketIndex = 0;
+    let activePeriod = "1D";
+    let detailPeriod = "1D";
+    let detailChartData = null;
+    let detailTargetData = null;
+    let detailNewsItems = [];
+    let detailNewsMarkers = [];
+    let detailNewsRefreshTimer = null;
+    const FINANCIAL_DATA_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+    let activeCommentCode = "N225";
+    let commentRealtimeChannel = null;
+    let lastKnownCommentId = null;
+    let commentRealtimeTimer = null;
+    let pollRealtimeTimer = null;
+    const knownCommentKeys = new Set();
+    let marketSearchTerm = "";
+    let activeWatchCategory = "indices";
+    let currentLanguage = "ja";
+
+    function buildDetailUrl(symbol, period = detailPeriod) {
+      const url = new URL(window.location.href);
+      url.hash = new URLSearchParams({
+        symbol,
+        period,
+        lang: currentLanguage
+      }).toString();
+      return url.href;
+    }
+
+    function updateDetailUrl(index, period = detailPeriod, replace = false) {
+      const market = markets[index];
+      if (!market) return;
+      const url = buildDetailUrl(market.code, period);
+      if (replace) {
+        history.replaceState({ market: market.code, period }, "", url);
+      } else {
+        history.pushState({ market: market.code, period }, "", url);
+      }
+    }
+
+    function updateMarketQuote(index, price, previous) {
+      const market = markets[index];
+      if (!market || !Number.isFinite(price)) return;
+      market.value = price;
+      if (Number.isFinite(previous) && previous !== 0) {
+        market.change = (price - previous) / previous * 100;
+      }
+      renderTicker();
+      renderWatch();
+      renderWatch();
+      if (index === activeMarketIndex) {
+        document.getElementById("mainPrice").textContent = formatMarketValue(market);
+        document.getElementById("detailPrice").textContent = formatMarketValue(market);
+        const change = document.getElementById("detailChange");
+        change.textContent = Number.isFinite(market.change)
+          ? (market.change >= 0 ? "+" : "") + market.change.toFixed(2) + "%"
+          : "--";
+        change.className = market.change >= 0 ? "positive" : "negative";
+        const mainChange = document.getElementById("mainChange");
+        mainChange.textContent = change.textContent;
+        mainChange.className = change.className;
+      }
+    }
+
+    function parseDetailRoute() {
+      const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const symbol = params.get("symbol");
+      if (!symbol) return null;
+      return {
+        symbol,
+        period: params.get("period") || "1D",
+        lang: params.get("lang") || "ja"
+      };
+    }
+
+    async function copyDetailUrl() {
+      const market = markets[activeMarketIndex];
+      if (!market) return;
+      const url = buildDetailUrl(market.code, detailPeriod);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (_) {
+        const input = document.createElement("textarea");
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      const button = document.getElementById("detailShare");
+      const original = button.textContent;
+      button.textContent = currentLanguage === "ja" ? "コピー済み" : "Copied";
+      window.setTimeout(() => {
+        button.textContent = original;
+      }, 1600);
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language;
+      document.documentElement.lang = language;
+      const ja = language === "ja";
+      const search = document.getElementById("searchInput");
+      if (search) search.placeholder = ja ? "銘柄・指数・通貨を検索" : "Search symbols, indices or currencies";
+
+      const navLabels = ja
+        ? ["マーケット", "ウォッチリスト", "ニュース", "アラート"]
+        : ["Markets", "Watchlist", "News", "Alerts"];
+      document.querySelectorAll(".nav-item span").forEach((label, i) => {
+        if (navLabels[i]) label.textContent = navLabels[i];
+      });
+      const alertsNav = document.querySelector(".nav-item:disabled");
+      if (alertsNav) alertsNav.title = ja ? "アラート機能は未実装です" : "Alerts are not available yet";
+
+      const live = document.querySelector(".live > span:nth-child(2)");
+      if (live) live.textContent = ja ? "リアルタイム更新" : "Live updates";
+      const marketStatus = document.querySelector(".sidebar-bottom .market-status");
+      if (marketStatus) {
+        const status = document.getElementById("marketStatus");
+        marketStatus.childNodes[0].textContent = ja ? "マーケット状態 " : "MARKET STATUS ";
+        if (status) status.textContent = ja ? "稼働中" : "OPEN";
+      }
+
+      document.querySelectorAll(".watch-tab").forEach(tab => {
+        const labels = {
+          indices: ja ? "主要指数" : "Indices",
+          jp: ja ? "日本株" : "Japan",
+          us: ja ? "米国株" : "US",
+          other: ja ? "その他" : "Other"
+        };
+        tab.textContent = labels[tab.dataset.watchCategory];
+      });
+      const watchTitle = document.querySelector(".watch-head h3");
+      if (watchTitle) watchTitle.textContent = ja ? "ウォッチリスト" : "Watchlist";
+
+      const detailNewsHead = document.querySelector(".detail-news-head h3");
+      if (detailNewsHead) detailNewsHead.textContent = ja ? "関連ニュース" : "Related News";
+      const detailClose = document.getElementById("detailClose");
+      if (detailClose) detailClose.setAttribute("aria-label", ja ? "閉じる" : "Close");
+      const detailNewsSource = document.getElementById("detailNewsSource");
+      if (detailNewsSource && detailNewsSource.textContent !== "リアルタイム") {
+        detailNewsSource.textContent = ja ? "Yahoo!ファイナンス RSS" : "Yahoo Finance RSS";
+      }
+      const commentHeading = document.querySelector(".detail-comments-head h3");
+      if (commentHeading) commentHeading.textContent = ja ? "匿名コメント" : "Anonymous Comments";
+      const commentInput = document.getElementById("commentInput");
+      if (commentInput) commentInput.placeholder = ja
+        ? "この銘柄について匿名でコメント..."
+        : "Post an anonymous comment...";
+      const commentSend = document.getElementById("commentSend");
+      if (commentSend) commentSend.textContent = ja ? "投稿" : "Post";
+      const newsLegend = document.getElementById("detailNewsLegend");
+      if (newsLegend) newsLegend.textContent = ja ? "● NEWS / クリックで記事" : "● NEWS / click to open";
+      const pollTitle = document.getElementById("pollTitle");
+      if (pollTitle) pollTitle.textContent = ja ? "この銘柄は買い？売り？" : "Buy or sell this asset?";
+      const pollBuy = document.getElementById("pollBuy");
+      if (pollBuy) pollBuy.childNodes[0].textContent = ja ? "買い " : "Buy ";
+      const pollSell = document.getElementById("pollSell");
+      if (pollSell) pollSell.childNodes[0].textContent = ja ? "売り " : "Sell ";
+      const pollBuyLabel = document.getElementById("pollBuyLabel");
+      if (pollBuyLabel) pollBuyLabel.textContent = ja ? "買い" : "Buy";
+      const pollSellLabel = document.getElementById("pollSellLabel");
+      if (pollSellLabel) pollSellLabel.textContent = ja ? "売り" : "Sell";
+      const shareButton = document.getElementById("detailShare");
+      if (shareButton) shareButton.textContent = ja ? "共有" : "Share";
+      const commentStatus = document.getElementById("commentStatus");
+      if (commentStatus) {
+        if (commentStatus.textContent.includes("パソコン") || commentStatus.textContent === "This PC only") {
+          commentStatus.textContent = ja ? "このパソコンのみ" : "This PC only";
+        } else if (commentStatus.textContent === "Shared" || commentStatus.textContent === "共有") {
+          commentStatus.textContent = ja ? "共有" : "Shared";
+        }
+      }
+      const pollStatus = document.getElementById("pollStatus");
+      if (pollStatus) {
+        if (pollStatus.textContent.includes("パソコン") || pollStatus.textContent === "This PC only") {
+          pollStatus.textContent = ja ? "このパソコンのみ" : "This PC only";
+        } else if (pollStatus.textContent.includes("共有") || pollStatus.textContent.includes("Shared")) {
+          pollStatus.textContent = ja ? "共有投票" : "Shared vote";
+        }
+      }
+
+      const staticLabels = ja ? {
+        ".small-head h3": "セクター & 世界市場",
+        ".small-head span": "前日比 / パフォーマンス",
+        ".news-panel .small-head h3": "マーケットニュース",
+        ".news-panel .small-head span": "ライブフィード",
+        ".detail-news-head h3": "関連ニュース"
+      } : {
+        ".small-head h3": "Sectors & World Markets",
+        ".small-head span": "Daily Performance",
+        ".news-panel .small-head h3": "Market News",
+        ".news-panel .small-head span": "Live Feed",
+        ".detail-news-head h3": "Related News"
+      };
+      Object.entries(staticLabels).forEach(([selector, text]) => {
+        const element = document.querySelector(selector);
+        if (element) element.textContent = text;
+      });
+
+      const statLabels = ja ? ["始値", "高値", "安値", "終値", "出来高"] : ["Open", "High", "Low", "Close", "Volume"];
+      document.querySelectorAll(".detail-stat span").forEach((label, i) => {
+        if (i < statLabels.length) label.textContent = statLabels[i];
+      });
+      const targetMeanLabel = document.querySelector("#detailTargetMean")?.previousElementSibling;
+      const targetRangeLabel = document.querySelector("#detailTargetRange")?.previousElementSibling;
+      if (targetMeanLabel) targetMeanLabel.textContent = ja ? "目標株価（平均）" : "Avg. Target";
+      if (targetRangeLabel) targetRangeLabel.textContent = ja ? "目標レンジ" : "Target Range";
+      document.getElementById("settingsOpen").textContent = ja ? "⚙ 設定" : "⚙ Settings";
+      document.getElementById("settingsTitle").textContent = ja ? "カスタマイズ" : "Customize";
+      document.getElementById("settingsChartHeading").textContent = ja ? "チャート" : "Chart";
+      document.getElementById("newsMarkersLabel").textContent = ja
+        ? "チャートにNEWSマーカーを表示"
+        : "Show NEWS markers on chart";
+      document.getElementById("newsMarkersNote").textContent = ja
+        ? "設定はこのブラウザーに保存されます。"
+        : "Preferences are saved in this browser.";
+      document.getElementById("settingsWatchHeading").textContent = ja
+        ? "自分のウォッチリスト"
+        : "My watchlist";
+      document.getElementById("settingsWatchNote").textContent = ja
+        ? "選んだ銘柄は市場ごとのタブに表示されます。初期表示は主要指数です。価格の自動更新は最大20銘柄です。"
+        : "Selected assets appear under their market tabs. Major indices are shown by default. Live price updates cover up to 20 selected assets.";
+      document.getElementById("settingsAssetSearch").placeholder = ja ? "銘柄を検索" : "Search assets";
+      document.getElementById("settingsClose").setAttribute("aria-label", ja ? "閉じる" : "Close");
+      const heatNames = ja
+        ? ["テクノロジー", "エネルギー", "ハンセン指数", "為替 EUR/USD"]
+        : ["Technology", "Energy", "Hang Seng", "FX EUR/USD"];
+      document.querySelectorAll(".heat").forEach((heat, i) => {
+        if (i === 0) return;
+        const strong = heat.querySelector("strong");
+        if (strong) strong.textContent = heatNames[i - 1] || strong.textContent;
+      });
+
+      const hsi = markets.find(market => market.code === "HSI");
+      if (hsi) hsi.name = ja ? "ハンセン指数" : "Hang Seng";
+      const hsiWatch = watches.find(watch => watch.code === "HSI");
+      if (hsiWatch) hsiWatch.name = ja ? "ハンセン指数" : "Hang Seng";
+      if (typeof renderTicker === "function") renderTicker();
+      if (typeof renderWatch === "function") renderWatch();
+      if (typeof renderSettingsAssets === "function") renderSettingsAssets();
+      const toastMeta = document.querySelectorAll(".comment-toast-meta");
+      toastMeta.forEach(meta => meta.textContent = ja ? "匿名コメント" : "Anonymous Comment");
+    }
+    const watches = [
+      { name: "日経225", code: "N225", value: "52,964.58", change: 1.24 },
+      { name: "S&P 500", code: "SPX", value: "6,849.72", change: 0.81 },
+      { name: "NASDAQ", code: "IXIC", value: "23,882.16", change: 1.82 },
+      { name: "ユーロ株50", code: "STOXX50", value: "5,486.20", change: 0.76 },
+      { name: "DAX", code: "GDAXI", value: "24,398.50", change: 0.63 },
+      { name: "Hang Seng", code: "HSI", value: "26,441.15", change: 0.92 }
+    ];
+
+    function makeSeries(base, count, drift = .0009) {
+      let v = base * (1 - drift * count / 2);
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        v *= 1 + (Math.random() - .46) * .005 + drift;
+        out.push(v);
+      }
+      return out;
+    }
+
+    function formatMarketValue(market) {
+      if (!Number.isFinite(market.value)) return "--";
+      const digits = market.code === "EUR/USD" ? 4 : 2;
+      return market.value.toLocaleString("ja-JP", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    function renderTicker() {
+      const indices = marketSearchTerm
+        ? markets.map((_, index) => index).filter(index => {
+          const market = markets[index];
+          return `${market.name} ${market.code}`.toLowerCase().includes(marketSearchTerm);
+        })
+        : markets.map((market, index) => mainIndexCodes.has(market.code) ? index : -1)
+          .filter(index => index >= 0);
+      document.getElementById("ticker").innerHTML = indices.map(index => {
+        const m = markets[index];
+        const changeClass = Number.isFinite(m.change) ? (m.change >= 0 ? "positive" : "negative") : "";
+        const changeText = Number.isFinite(m.change) ? (m.change >= 0 ? "+" : "") + m.change.toFixed(2) + "%" : "--";
+        return `<article class="ticker-card ${index === activeMarketIndex ? "active" : ""}" data-index="${index}">
+          <div class="ticker-name">${m.name} / ${m.code}</div>
+          <div class="ticker-value"><strong>${formatMarketValue(m)}</strong><span class="change ${changeClass}">${changeText}</span></div>
+        </article>`;
+      }).join("");
+    }
+
+    function getCustomWatchlist() {
+      try {
+        const codes = JSON.parse(localStorage.getItem("market-pulse-personal-watchlist") || "[]");
+        if (!Array.isArray(codes)) return [];
+        return codes.filter(code => markets.some(market => market.code === code));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCustomWatchlist(codes) {
+      localStorage.setItem("market-pulse-personal-watchlist", JSON.stringify(codes));
+    }
+
+    function renderSettingsAssets() {
+      const list = document.getElementById("settingsAssetList");
+      if (!list) return;
+      const selected = new Set(getCustomWatchlist());
+      const searchTerm = document.getElementById("settingsAssetSearch").value.trim().toLowerCase();
+      const groups = [
+        {
+          category: "indices",
+          title: currentLanguage === "ja" ? "主要指数" : "Major indices"
+        },
+        {
+          category: "jp",
+          title: currentLanguage === "ja" ? "日本株" : "Japanese stocks"
+        },
+        {
+          category: "us",
+          title: currentLanguage === "ja" ? "米国株" : "U.S. stocks"
+        },
+        {
+          category: "other",
+          title: currentLanguage === "ja" ? "その他の市場" : "Other markets"
+        }
+      ];
+      const fragment = document.createDocumentFragment();
+      groups.forEach(group => {
+        const container = document.createElement("div");
+        container.className = "settings-asset-group";
+        const heading = document.createElement("h4");
+        heading.className = "settings-asset-group-title";
+        heading.textContent = group.title;
+        container.appendChild(heading);
+        const assets = markets.filter(market => getWatchCategory(market.code) === group.category);
+        assets.forEach(market => {
+          const label = document.createElement("label");
+          label.className = "settings-asset-option";
+          label.dataset.search = `${market.name} ${market.code}`.toLowerCase();
+          if (searchTerm && !label.dataset.search.includes(searchTerm)) {
+            label.classList.add("is-filtered-out");
+          }
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = market.code;
+          checkbox.checked = selected.has(market.code);
+          checkbox.setAttribute("aria-label", `${market.name} ${market.code}`);
+          const name = document.createElement("span");
+          name.className = "settings-asset-name";
+          name.textContent = market.name;
+          const code = document.createElement("span");
+          code.className = "settings-asset-code";
+          code.textContent = market.code;
+          label.append(checkbox, name, code);
+          container.appendChild(label);
+        });
+        if (!assets.some(market => {
+          const value = `${market.name} ${market.code}`.toLowerCase();
+          return !searchTerm || value.includes(searchTerm);
+        })) {
+          container.classList.add("is-empty");
+        }
+        fragment.appendChild(container);
+      });
+      list.replaceChildren(fragment);
+    }
+
+    function renderWatch() {
+      const selectedRows = getCustomWatchlist()
+        .map(code => markets.find(market => market.code === code))
+        .filter(market => market && getWatchCategory(market.code) === activeWatchCategory);
+      const rows = activeWatchCategory === "indices" && !selectedRows.length
+        ? watches.map(watch => markets.find(market => market.code === watch.code) || watch)
+        : selectedRows;
+      const list = document.getElementById("watchList");
+      if (!rows.length) {
+        list.innerHTML = `<div class="watch-empty">${currentLanguage === "ja" ? "設定から銘柄を追加してください。" : "Add assets in Settings to see them here."}</div>`;
+        return;
+      }
+      list.innerHTML = rows.map(w => {
+        const value = Number.isFinite(w.value) ? formatMarketValue(w) : (w.value || "--");
+        const change = Number.isFinite(w.change)
+          ? `<div class="watch-change ${w.change >= 0 ? "positive" : "negative"}">${w.change >= 0 ? "+" : ""}${w.change.toFixed(2)}%</div>`
+          : '<div class="watch-change">--</div>';
+        return `<div class="watch-row" data-watch-code="${w.code}">
+          <div class="watch-name"><strong>${w.name}</strong><span>${w.code}</span></div>
+          <div class="watch-price">${value}</div>
+          ${change}
+        </div>`;
+      }).join("");
+    }
+
+    function newsMarkersEnabled() {
+      try {
+        return localStorage.getItem("market-pulse-show-news-markers") !== "false";
+      } catch (_) {
+        return true;
+      }
+    }
+
+    let activeSeries = makeSeries(52964, 80);
+    const canvas = document.getElementById("mainChart");
+    const detailCanvas = document.getElementById("detailChart");
+
+    function openChartDetail(index, updateUrl = true, period = "1D") {
+      const market = markets[index];
+      activeMarketIndex = index;
+      document.querySelectorAll(".ticker-card").forEach(card => {
+        card.classList.toggle("active", Number(card.dataset.index) === index);
+      });
+      document.getElementById("assetName").textContent = market.name;
+      document.getElementById("assetCode").textContent = market.code + " / リアルタイム";
+      document.getElementById("assetIcon").textContent = market.icon;
+      document.getElementById("mainPrice").textContent = formatMarketValue(market);
+      const mainChange = document.getElementById("mainChange");
+      mainChange.textContent = Number.isFinite(market.change)
+        ? (market.change >= 0 ? "+" : "") + market.change.toFixed(2) + "%"
+        : "--";
+      mainChange.className = market.change >= 0 ? "positive" : "negative";
+      activeCommentCode = market.code;
+      document.getElementById("detailName").textContent = market.name;
+      document.getElementById("detailCode").textContent = market.code + " / リアルタイム";
+      document.getElementById("detailIcon").textContent = market.icon;
+      document.getElementById("detailPrice").textContent = formatMarketValue(market);
+      const change = document.getElementById("detailChange");
+      change.textContent = Number.isFinite(market.change)
+        ? (market.change >= 0 ? "+" : "") + market.change.toFixed(2) + "%"
+        : "--";
+      change.className = market.change >= 0 ? "positive" : "negative";
+      detailPeriod = ["1D", "1W", "1M", "1Y"].includes(period) ? period : "1D";
+      document.querySelectorAll("[data-detail-period]").forEach(button => {
+        button.classList.toggle("active", button.dataset.detailPeriod === detailPeriod);
+      });
+      document.getElementById("chartModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      fetchDetailChart(index, detailPeriod);
+      fetchTargetPrices(index);
+      fetchDetailNews(index);
+      subscribeToDetailNews(index);
+      fetchComments(activeCommentCode);
+      fetchPoll(activeCommentCode);
+      subscribeToComments(activeCommentCode);
+      subscribeToPoll(activeCommentCode);
+      if (updateUrl) updateDetailUrl(index, "1D");
+    }
+
+    function subscribeToDetailNews(index) {
+      if (detailNewsRefreshTimer) clearInterval(detailNewsRefreshTimer);
+      detailNewsRefreshTimer = window.setInterval(() => {
+        if (document.getElementById("chartModal").classList.contains("open") &&
+            activeMarketIndex === index) {
+          fetchDetailNews(index);
+        }
+      }, 5 * 60 * 1000);
+    }
+
+    async function fetchDetailNews(index) {
+      const market = markets[index];
+      const list = document.getElementById("detailNewsList");
+      const source = document.getElementById("detailNewsSource");
+      const requestIndex = index;
+      const requestLanguage = currentLanguage;
+      detailNewsItems = [];
+      document.getElementById("detailNewsLegend").hidden = true;
+      if (detailChartData) drawDetailChart(detailChartData);
+      list.innerHTML = '<div class="detail-news-loading">ニュースを取得中...</div>';
+      try {
+        const symbol = decodeURIComponent(yahooSymbols[index]);
+        const parameters = new URLSearchParams({
+          s: symbol,
+          region: currentLanguage === "ja" ? "JP" : "US",
+          lang: currentLanguage === "ja" ? "ja-JP" : "en-US"
+        });
+        const response = await fetch(
+          `https://feeds.finance.yahoo.com/rss/2.0/headline?${parameters.toString()}`,
+          { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("News unavailable");
+        const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+        if (xml.querySelector("parsererror")) throw new Error("Invalid news feed");
+        if (activeMarketIndex !== requestIndex || currentLanguage !== requestLanguage) return;
+        const news = Array.from(xml.querySelectorAll("channel > item")).slice(0, 10).map(item => {
+          const title = item.querySelector("title")?.textContent?.trim() || "";
+          const sourceLink = item.querySelector("link")?.textContent?.trim() || "";
+          let link = "";
+          try {
+            const parsedLink = new URL(sourceLink);
+            if (parsedLink.protocol === "https:") link = parsedLink.href;
+          } catch (_) {}
+          const parsedTime = Date.parse(item.querySelector("pubDate")?.textContent || "");
+          return {
+            title,
+            publisher: item.querySelector("source")?.textContent?.trim() || "Yahoo Finance",
+            publishedAt: Number.isFinite(parsedTime) ? Math.floor(parsedTime / 1000) : null,
+            link
+          };
+        }).filter(item => item.title);
+        if (!news.length) throw new Error("No news");
+        detailNewsItems = news;
+        const fragment = document.createDocumentFragment();
+        news.forEach(item => {
+          const article = document.createElement(item.link ? "a" : "div");
+          article.className = "detail-news-item";
+          if (item.link) {
+            article.href = item.link;
+            article.target = "_blank";
+            article.rel = "noopener noreferrer";
+          }
+          const published = item.publishedAt
+            ? new Date(item.publishedAt * 1000).toLocaleString(
+                currentLanguage === "ja" ? "ja-JP" : "en-US",
+                {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}
+              )
+            : "";
+          const meta = document.createElement("span");
+          meta.className = "detail-news-source";
+          meta.textContent = `${item.publisher} / ${published}`;
+          const title = document.createElement("span");
+          title.className = "detail-news-title";
+          title.textContent = item.title;
+          article.append(meta, title);
+          fragment.appendChild(article);
+        });
+        list.replaceChildren(fragment);
+        source.textContent = currentLanguage === "ja" ? "Yahoo!ファイナンス RSS" : "Yahoo Finance RSS";
+        document.getElementById("detailNewsLegend").hidden = false;
+        if (detailChartData) drawDetailChart(detailChartData);
+      } catch (_) {
+        if (activeMarketIndex !== requestIndex || currentLanguage !== requestLanguage) return;
+        const message = currentLanguage === "ja"
+          ? `${market.name}のニュースを取得できませんでした`
+          : `Unable to load news for ${market.name}`;
+        list.textContent = message;
+        source.textContent = currentLanguage === "ja" ? "取得失敗" : "Unavailable";
+      }
+    }
+
+    function getSupabaseConfig() {
+      const config = window.MARKET_PULSE_SUPABASE || {};
+      if (!config.url || !config.anonKey ||
+          config.url.includes("YOUR_") ||
+          config.anonKey.includes("YOUR_")) {
+        return null;
+      }
+      return config;
+    }
+
+    function escapeCommentText(value) {
+      const span = document.createElement("span");
+      span.textContent = value;
+      return span.innerHTML;
+    }
+
+    function getLocalComments(symbol) {
+      try {
+        return JSON.parse(localStorage.getItem("market-pulse-comments:" + symbol) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalComment(symbol, text) {
+      const comments = getLocalComments(symbol);
+      comments.unshift({
+        symbol,
+        body: text,
+        created_at: new Date().toISOString(),
+        anonymous_name: "匿名"
+      });
+      localStorage.setItem("market-pulse-comments:" + symbol, JSON.stringify(comments.slice(0, 100)));
+    }
+
+    function renderComments(comments) {
+      const list = document.getElementById("commentList");
+      if (!comments.length) {
+        list.innerHTML = '<div class="comment-empty">コメントはまだありません</div>';
+        return;
+      }
+      list.innerHTML = comments.map(comment => {
+        const date = comment.created_at
+          ? new Date(comment.created_at).toLocaleString("ja-JP", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"})
+          : "";
+        return `<div class="comment-item">
+          <div class="comment-meta"><span>${escapeCommentText(comment.anonymous_name || "匿名")}</span><span>${date}</span></div>
+          <div class="comment-text">${escapeCommentText(comment.body)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function showCommentToast(comment) {
+      const stack = document.getElementById("commentToastStack");
+      if (!stack) return;
+      const toast = document.createElement("div");
+      toast.className = "comment-toast";
+      toast.innerHTML =
+        `<div class="comment-toast-meta">${currentLanguage === "ja" ? "匿名コメント" : "Anonymous Comment"}</div>` +
+        `<div class="comment-toast-text">${escapeCommentText(comment.body || "")}</div>`;
+      stack.appendChild(toast);
+      while (stack.children.length > 3) stack.firstElementChild.remove();
+      window.setTimeout(() => {
+        toast.classList.add("out");
+        window.setTimeout(() => toast.remove(), 230);
+      }, 6000);
+    }
+
+    async function subscribeToComments(symbol) {
+      if (commentRealtimeTimer) clearInterval(commentRealtimeTimer);
+      commentRealtimeTimer = window.setInterval(() => {
+        if (document.getElementById("chartModal").classList.contains("open")) {
+          fetchComments(symbol, true);
+        }
+      }, 4000);
+    }
+
+    async function fetchComments(symbol, notifyNew = false) {
+      const status = document.getElementById("commentStatus");
+      const config = getSupabaseConfig();
+      if (!config) {
+        status.textContent = "このパソコンのみ";
+        const comments = getLocalComments(symbol);
+        if (notifyNew) {
+          const newComments = comments.filter(comment => {
+            const key = symbol + ":" + (comment.created_at || "") + ":" + comment.body;
+            if (knownCommentKeys.has(key)) return false;
+            knownCommentKeys.add(key);
+            return true;
+          });
+          newComments.reverse().forEach(showCommentToast);
+        } else {
+          comments.forEach(comment => knownCommentKeys.add(
+            symbol + ":" + (comment.created_at || "") + ":" + comment.body
+          ));
+        }
+        renderComments(comments);
+        return;
+      }
+      status.textContent = "共有";
+      try {
+        const response = await fetch(
+          `${config.url}/rest/v1/market_comments?symbol=eq.${encodeURIComponent(symbol)}&select=anonymous_name,body,created_at&order=created_at.desc&limit=100`,
+          { headers: { apikey: config.anonKey, Authorization: "Bearer " + config.anonKey } }
+        );
+        if (!response.ok) throw new Error("Comment load failed");
+        const comments = await response.json();
+        if (notifyNew) {
+          const newComments = comments.filter(comment => {
+            const key = symbol + ":" + (comment.created_at || "") + ":" + comment.body;
+            if (knownCommentKeys.has(key)) return false;
+            knownCommentKeys.add(key);
+            return true;
+          });
+          newComments.reverse().forEach(showCommentToast);
+        } else {
+          comments.forEach(comment => knownCommentKeys.add(
+            symbol + ":" + (comment.created_at || "") + ":" + comment.body
+          ));
+        }
+        renderComments(comments);
+      } catch (_) {
+        status.textContent = "読み込み失敗";
+        renderComments(getLocalComments(symbol));
+      }
+    }
+
+    function getVoterKey() {
+      try {
+        let key = localStorage.getItem("market-pulse-voter-key");
+        if (!key) {
+          key = (window.crypto?.randomUUID ? window.crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+          localStorage.setItem("market-pulse-voter-key", key);
+        }
+        return key;
+      } catch (_) {
+        return "anonymous-" + Math.random().toString(36).slice(2);
+      }
+    }
+
+    function getLocalPoll(symbol) {
+      try {
+        const data = JSON.parse(localStorage.getItem("market-pulse-votes:" + symbol) || '{"buy":0,"sell":0}');
+        return {
+          buy: Number(data.buy) || 0,
+          sell: Number(data.sell) || 0
+        };
+      } catch (_) {
+        return { buy: 0, sell: 0 };
+      }
+    }
+
+    function getLocalVote(symbol) {
+      try {
+        return localStorage.getItem("market-pulse-my-vote:" + symbol) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function saveLocalVote(symbol, side) {
+      const poll = getLocalPoll(symbol);
+      const previous = getLocalVote(symbol);
+      if (previous === side) return previous;
+      if (previous === "buy") poll.buy = Math.max(0, poll.buy - 1);
+      if (previous === "sell") poll.sell = Math.max(0, poll.sell - 1);
+      if (side === "buy") poll.buy += 1;
+      if (side === "sell") poll.sell += 1;
+      localStorage.setItem("market-pulse-votes:" + symbol, JSON.stringify(poll));
+      localStorage.setItem("market-pulse-my-vote:" + symbol, side);
+      return side;
+    }
+
+    function renderPoll(poll, selected = "") {
+      const buy = Number(poll.buy) || 0;
+      const sell = Number(poll.sell) || 0;
+      const total = buy + sell;
+      const buyPercent = total ? Math.round(buy / total * 100) : 50;
+      const sellPercent = total ? 100 - buyPercent : 50;
+      document.getElementById("pollBuyCount").textContent = buy + (currentLanguage === "ja" ? "票" : " votes");
+      document.getElementById("pollSellCount").textContent = sell + (currentLanguage === "ja" ? "票" : " votes");
+      document.getElementById("pollBuyPercent").textContent = buyPercent + "%";
+      document.getElementById("pollSellPercent").textContent = sellPercent + "%";
+      document.getElementById("pollBuyBar").style.width = buyPercent + "%";
+      document.getElementById("pollSellBar").style.width = sellPercent + "%";
+      document.getElementById("pollBuy").classList.toggle("selected", selected === "buy");
+      document.getElementById("pollSell").classList.toggle("selected", selected === "sell");
+    }
+
+    async function fetchPoll(symbol) {
+      const status = document.getElementById("pollStatus");
+      const config = getSupabaseConfig();
+      const selected = getLocalVote(symbol);
+      if (!config) {
+        status.textContent = currentLanguage === "ja" ? "このパソコンのみ" : "This PC only";
+        renderPoll(getLocalPoll(symbol), selected);
+        return;
+      }
+      status.textContent = currentLanguage === "ja" ? "共有投票" : "Shared vote";
+      try {
+        const response = await fetch(
+          `${config.url}/rest/v1/market_votes?symbol=eq.${encodeURIComponent(symbol)}&select=side`,
+          { headers: { apikey: config.anonKey, Authorization: "Bearer " + config.anonKey } }
+        );
+        if (!response.ok) throw new Error("Poll load failed");
+        const rows = await response.json();
+        const poll = { buy: 0, sell: 0 };
+        rows.forEach(row => {
+          if (row.side === "buy") poll.buy += 1;
+          if (row.side === "sell") poll.sell += 1;
+        });
+        renderPoll(poll, selected);
+      } catch (_) {
+        status.textContent = currentLanguage === "ja" ? "読み込み失敗" : "Load failed";
+        renderPoll(getLocalPoll(symbol), selected);
+      }
+    }
+
+    async function submitPoll(symbol, side) {
+      const previous = getLocalVote(symbol);
+      saveLocalVote(symbol, side);
+      renderPoll(getLocalPoll(symbol), side);
+      const config = getSupabaseConfig();
+      if (!config) return;
+      try {
+        const response = await fetch(
+          `${config.url}/rest/v1/market_votes?on_conflict=symbol,voter_key`,
+          {
+            method: "POST",
+            headers: {
+              apikey: config.anonKey,
+              Authorization: "Bearer " + config.anonKey,
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify({
+              symbol,
+              side,
+              voter_key: getVoterKey(),
+              updated_at: new Date().toISOString()
+            })
+          }
+        );
+        if (!response.ok) throw new Error("Poll post failed");
+        await fetchPoll(symbol);
+      } catch (_) {
+        document.getElementById("pollStatus").textContent =
+          currentLanguage === "ja" ? "投稿失敗" : "Vote failed";
+      }
+    }
+
+    function subscribeToPoll(symbol) {
+      if (pollRealtimeTimer) clearInterval(pollRealtimeTimer);
+      pollRealtimeTimer = window.setInterval(() => {
+        if (document.getElementById("chartModal").classList.contains("open")) {
+          fetchPoll(symbol);
+        }
+      }, 5000);
+    }
+
+    async function submitComment(event) {
+      event.preventDefault();
+      const input = document.getElementById("commentInput");
+      const button = document.getElementById("commentSend");
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      const symbol = activeCommentCode;
+      const config = getSupabaseConfig();
+      try {
+        if (!config) {
+          saveLocalComment(symbol, text);
+        } else {
+          const response = await fetch(`${config.url}/rest/v1/market_comments`, {
+            method: "POST",
+            headers: {
+              apikey: config.anonKey,
+              Authorization: "Bearer " + config.anonKey,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ symbol, body: text, anonymous_name: "匿名" })
+          });
+          if (!response.ok) throw new Error("Comment post failed");
+        }
+        input.value = "";
+        await fetchComments(symbol);
+        showCommentToast({ body: text });
+      } catch (_) {
+        document.getElementById("commentStatus").textContent = "投稿失敗";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function closeChartDetail(updateUrl = true) {
+      document.getElementById("chartModal").classList.remove("open");
+      document.body.style.overflow = "";
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.hash = "";
+        history.pushState({}, "", url);
+      }
+      if (commentRealtimeTimer) {
+        clearInterval(commentRealtimeTimer);
+        commentRealtimeTimer = null;
+      }
+      if (pollRealtimeTimer) {
+        clearInterval(pollRealtimeTimer);
+        pollRealtimeTimer = null;
+      }
+      if (detailNewsRefreshTimer) {
+        clearInterval(detailNewsRefreshTimer);
+        detailNewsRefreshTimer = null;
+      }
+    }
+
+    async function fetchTargetPrices(index) {
+      const meanElement = document.getElementById("detailTargetMean");
+      const rangeElement = document.getElementById("detailTargetRange");
+      const symbol = decodeURIComponent(yahooSymbols[index]);
+      const cacheKey = "market-pulse-financial-target:" + symbol;
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached?.data && typeof cached.fetchedAt === "number") {
+          if (Date.now() - cached.fetchedAt < FINANCIAL_DATA_TTL_MS) {
+            detailTargetData = cached.data;
+            const digits = typeof cached.data.regularMarketPrice === "number" && cached.data.regularMarketPrice < 100 ? 2 : 0;
+            meanElement.textContent = typeof detailTargetData.mean === "number"
+              ? detailTargetData.mean.toLocaleString("ja-JP", {maximumFractionDigits:digits})
+              : "--";
+            rangeElement.textContent =
+              typeof detailTargetData.low === "number" && typeof detailTargetData.high === "number"
+                ? `${detailTargetData.low.toLocaleString("ja-JP", {maximumFractionDigits:digits})} ～ ${detailTargetData.high.toLocaleString("ja-JP", {maximumFractionDigits:digits})}`
+                : "--";
+            if (detailChartData) drawDetailChart(detailChartData);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      detailTargetData = null;
+      meanElement.textContent = "取得中";
+      rangeElement.textContent = "取得中";
+      try {
+        const response = await fetch(
+          `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbol)}`,
+          { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("Target unavailable");
+        const data = await response.json();
+        const quote = data.quoteResponse?.result?.[0];
+        const mean = quote?.targetMeanPrice;
+        const low = quote?.targetLowPrice;
+        const high = quote?.targetHighPrice;
+        if (typeof mean !== "number") throw new Error("No target");
+        detailTargetData = {
+          mean,
+          low,
+          high,
+          count: quote?.numberOfAnalystOpinions,
+          regularMarketPrice: quote?.regularMarketPrice
+        };
+        localStorage.setItem(cacheKey, JSON.stringify({
+          fetchedAt: Date.now(),
+          data: detailTargetData
+        }));
+        const digits = typeof quote.regularMarketPrice === "number" && quote.regularMarketPrice < 100 ? 2 : 0;
+        meanElement.textContent = mean.toLocaleString("ja-JP", {maximumFractionDigits:digits});
+        rangeElement.textContent =
+          typeof low === "number" && typeof high === "number"
+            ? `${low.toLocaleString("ja-JP", {maximumFractionDigits:digits})} ～ ${high.toLocaleString("ja-JP", {maximumFractionDigits:digits})}`
+            : "--";
+        if (detailChartData) drawDetailChart(detailChartData);
+      } catch (_) {
+        detailTargetData = null;
+        meanElement.textContent = "データなし";
+        rangeElement.textContent = "--";
+        if (detailChartData) drawDetailChart(detailChartData);
+      }
+    }
+
+    async function fetchDetailChart(index, period) {
+      const ranges = {
+        "1D": { range: "1d", interval: "5m" },
+        "1W": { range: "5d", interval: "30m" },
+        "1M": { range: "1mo", interval: "1d" },
+        "1Y": { range: "1y", interval: "1d" }
+      };
+      const config = ranges[period];
+      const cacheKey = "detail:" + index + ":" + period;
+      if (liveChartSeries[cacheKey]) {
+        drawDetailChart(liveChartSeries[cacheKey]);
+        return;
+      }
+      try {
+        const response = await fetch(
+          `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbols[index]}?range=${config.range}&interval=${config.interval}`,
+          { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("Chart unavailable");
+        const data = await response.json();
+        const result = data.chart?.result?.[0];
+        if (!result) throw new Error("No chart data");
+        const quote = result.indicators?.quote?.[0] || {};
+        const chartData = {
+          close: (quote.close || []).filter(value => typeof value === "number"),
+          open: quote.open || [],
+          high: quote.high || [],
+          low: quote.low || [],
+          volume: quote.volume || [],
+          timestamps: result.timestamp || []
+        };
+        liveChartSeries[cacheKey] = chartData;
+        detailChartData = chartData;
+        const latest = result.meta?.regularMarketPrice ?? chartData.close[chartData.close.length - 1];
+        const previous = result.meta?.chartPreviousClose ?? result.meta?.previousClose;
+        updateMarketQuote(index, latest, previous);
+        drawDetailChart(chartData);
+      } catch (_) {
+        const market = markets[index];
+        const count = period === "1Y" ? 120 : period === "1M" ? 100 : 80;
+        const close = makeSeries(market.value, count, market.change / 10000);
+        const chartData = {
+          close,
+          open: close.map((value, i) => i ? close[i - 1] : value),
+          high: close.map(value => value * 1.003),
+          low: close.map(value => value * 0.997),
+          volume: close.map((_, i) => 800000 + ((i * 137) % 900000)),
+          timestamps: close.map((_, i) => i)
+        };
+        drawDetailChart(chartData);
+      }
+    }
+
+    function formatCompactVolume(value) {
+      if (!value) return "--";
+      if (value >= 1000000) return (value / 1000000).toFixed(2) + "M";
+      if (value >= 1000) return (value / 1000).toFixed(1) + "K";
+      return String(Math.round(value));
+    }
+
+    function drawDetailChart(chartData) {
+      detailChartData = chartData;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = detailCanvas.getBoundingClientRect();
+      detailCanvas.width = rect.width * dpr;
+      detailCanvas.height = rect.height * dpr;
+      const ctx = detailCanvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      const series = chartData.close;
+      if (!series.length) return;
+      const targetValues = detailTargetData
+        ? [detailTargetData.mean, detailTargetData.low, detailTargetData.high].filter(v => typeof v === "number")
+        : [];
+      const min = Math.min(...series, ...chartData.low.filter(v => typeof v === "number"), ...targetValues);
+      const max = Math.max(...series, ...chartData.high.filter(v => typeof v === "number"), ...targetValues);
+      const range = max - min || 1;
+      const left = 12, right = 66, top = 18, bottom = 28;
+      const chartW = w - left - right, chartH = h - top - bottom;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = "#1d252f";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.font = "9px Segoe UI";
+      ctx.fillStyle = "#697485";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 5; i++) {
+        const y = top + i * chartH / 5;
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(w - right + 4, y);
+        ctx.stroke();
+        const value = max - i * range / 5;
+        ctx.fillText(value.toLocaleString("ja-JP", {maximumFractionDigits:2}), w - 5, y - 4);
+      }
+      ctx.setLineDash([]);
+
+      const points = series.map((value, i) => ({
+        x: left + i * chartW / (series.length - 1 || 1),
+        y: top + (max - value) / range * chartH
+      }));
+      const positive = series[series.length - 1] >= series[0];
+      const lineColor = positive ? "#56dfa2" : "#ff6b78";
+      const gradient = ctx.createLinearGradient(0, top, 0, top + chartH);
+      gradient.addColorStop(0, positive ? "rgba(86,223,162,.28)" : "rgba(255,107,120,.26)");
+      gradient.addColorStop(1, "rgba(0,0,0,0)");
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, top + chartH);
+      points.forEach(point => ctx.lineTo(point.x, point.y));
+      ctx.lineTo(points[points.length - 1].x, top + chartH);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      points.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const last = points[points.length - 1];
+      ctx.fillStyle = lineColor;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (detailTargetData) {
+        const targetLines = [
+          { value: detailTargetData.high, color: "#70a7ff", label: "高" },
+          { value: detailTargetData.mean, color: "#d9bd72", label: "平均" },
+          { value: detailTargetData.low, color: "#70a7ff", label: "低" }
+        ];
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.font = "9px Segoe UI";
+        ctx.textAlign = "left";
+        targetLines.forEach(target => {
+          if (typeof target.value !== "number") return;
+          const y = top + (max - target.value) / range * chartH;
+          ctx.strokeStyle = target.color;
+          ctx.lineWidth = target.value === detailTargetData.mean ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(left, y);
+          ctx.lineTo(w - right + 4, y);
+          ctx.stroke();
+          ctx.fillStyle = target.color;
+          ctx.fillText(`目標${target.label}`, left + 5, y - 5);
+        });
+        ctx.restore();
+      }
+
+      detailNewsMarkers = [];
+      const validTimestamps = (chartData.timestamps || [])
+        .filter(timestamp => Number.isFinite(timestamp) && timestamp >= 1000000000);
+      const markersEnabled = newsMarkersEnabled();
+      document.getElementById("detailNewsLegend").hidden =
+        !markersEnabled || detailNewsItems.length === 0;
+      if (markersEnabled && validTimestamps.length > 1 && detailNewsItems.length) {
+        const firstTimestamp = Math.min(...validTimestamps);
+        const lastTimestamp = Math.max(...validTimestamps);
+        const markerXs = [];
+        detailNewsItems.forEach(item => {
+          if (!Number.isFinite(item.publishedAt) || item.publishedAt < firstTimestamp) return;
+          const afterHours = item.publishedAt > lastTimestamp;
+          if (afterHours && item.publishedAt - lastTimestamp > 24 * 60 * 60) return;
+          const x = afterHours
+            ? left + chartW - 8
+            : left + (item.publishedAt - firstTimestamp) / (lastTimestamp - firstTimestamp) * chartW;
+          const lane = markerXs.filter(markerX => Math.abs(markerX - x) < 14).length % 3;
+          const y = top + chartH - 12 - lane * 14;
+          markerXs.push(x);
+          detailNewsMarkers.push({ x, y, item });
+        });
+      }
+      if (detailNewsMarkers.length) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(112,167,255,.55)";
+        ctx.fillStyle = "#70a7ff";
+        ctx.lineWidth = 1;
+        ctx.font = "8px Segoe UI";
+        ctx.textAlign = "center";
+        detailNewsMarkers.forEach(marker => {
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(marker.x, marker.y + 7);
+          ctx.lineTo(marker.x, top + chartH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(marker.x, marker.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#07101b";
+          ctx.fillText("N", marker.x, marker.y + 3);
+          ctx.fillStyle = "#70a7ff";
+        });
+        ctx.restore();
+      }
+
+      const open = chartData.open.find(v => typeof v === "number") ?? series[0];
+      const high = chartData.high.find(v => typeof v === "number") ?? max;
+      const low = chartData.low.find(v => typeof v === "number") ?? min;
+      const close = series[series.length - 1];
+      const volumes = chartData.volume.filter(v => typeof v === "number");
+      document.getElementById("detailOpen").textContent = open.toLocaleString("ja-JP", {maximumFractionDigits:4});
+      document.getElementById("detailHigh").textContent = high.toLocaleString("ja-JP", {maximumFractionDigits:4});
+      document.getElementById("detailLow").textContent = low.toLocaleString("ja-JP", {maximumFractionDigits:4});
+      document.getElementById("detailCloseValue").textContent = close.toLocaleString("ja-JP", {maximumFractionDigits:4});
+      document.getElementById("detailVolume").textContent = formatCompactVolume(volumes[volumes.length - 1]);
+
+      const tooltip = document.getElementById("detailTooltip");
+      detailCanvas.onmousemove = event => {
+        const rect = detailCanvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const newsMarker = detailNewsMarkers.find(marker =>
+          Math.hypot(marker.x - x, marker.y - y) <= 11
+        );
+        if (newsMarker) {
+          const published = new Date(newsMarker.item.publishedAt * 1000).toLocaleString(
+            currentLanguage === "ja" ? "ja-JP" : "en-US",
+            {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}
+          );
+          tooltip.innerHTML =
+            `<strong>${escapeCommentText(newsMarker.item.title)}</strong><br>` +
+            `${escapeCommentText(newsMarker.item.publisher)} / ${published}`;
+          tooltip.style.display = "block";
+          tooltip.style.left = Math.min(w - 240, Math.max(8, x + 12)) + "px";
+          tooltip.style.top = Math.max(8, y - 42) + "px";
+          detailCanvas.style.cursor = "pointer";
+          return;
+        }
+        detailCanvas.style.cursor = "crosshair";
+        const index = Math.max(0, Math.min(series.length - 1, Math.round((x - left) / chartW * (series.length - 1))));
+        const value = series[index];
+        const timestamp = chartData.timestamps[index];
+        let dateText = "";
+        if (typeof timestamp === "number") {
+          dateText = new Date(timestamp * 1000).toLocaleString("ja-JP", {
+            month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+          });
+        }
+        tooltip.innerHTML = `${dateText ? dateText + "<br>" : ""}<strong>${value.toLocaleString("ja-JP", {maximumFractionDigits:4})}</strong>`;
+        tooltip.style.display = "block";
+        tooltip.style.left = Math.min(w - 125, Math.max(8, event.clientX - rect.left + 12)) + "px";
+        tooltip.style.top = Math.max(8, event.clientY - rect.top - 38) + "px";
+      };
+      detailCanvas.onmouseleave = () => {
+        tooltip.style.display = "none";
+        detailCanvas.style.cursor = "crosshair";
+      };
+      detailCanvas.onclick = event => {
+        const rect = detailCanvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const marker = detailNewsMarkers.find(item => Math.hypot(item.x - x, item.y - y) <= 11);
+        if (marker && marker.item.link) {
+          window.open(marker.item.link, "_blank", "noopener,noreferrer");
+        }
+      };
+    }
+
+    async function fetchMarketChart(index, period = "1D") {
+      if (period === "1D" && liveChartSeries[index]?.length) {
+        activeSeries = liveChartSeries[index];
+        drawChart();
+        return;
+      }
+      if (liveChartSeries[index + ":" + period]?.length) {
+        activeSeries = liveChartSeries[index + ":" + period];
+        drawChart();
+        return;
+      }
+      const ranges = {
+        "1D": { range: "1d", interval: "5m" },
+        "1W": { range: "5d", interval: "30m" },
+        "1M": { range: "1mo", interval: "1d" },
+        "1Y": { range: "1y", interval: "1d" }
+      };
+      const config = ranges[period];
+      try {
+        const response = await fetch(
+          `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbols[index]}?range=${config.range}&interval=${config.interval}`,
+          { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("Chart unavailable");
+        const data = await response.json();
+        const result = data.chart?.result?.[0];
+        const series = (result?.indicators?.quote?.[0]?.close || [])
+          .filter(value => typeof value === "number");
+        if (series.length) {
+          liveChartSeries[index + ":" + period] = series;
+          if (Number(document.querySelector(".ticker-card.active")?.dataset.index) === index && activePeriod === period) {
+            activeSeries = series;
+            drawChart();
+          }
+        }
+      } catch (_) {
+        if (Number(document.querySelector(".ticker-card.active")?.dataset.index) === index) {
+          const market = markets[index];
+          activeSeries = makeSeries(market.value, period === "1Y" ? 120 : period === "1M" ? 100 : 80, market.change / 10000);
+          drawChart();
+        }
+      }
+    }
+
+    function drawChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+      const min = Math.min(...activeSeries), max = Math.max(...activeSeries);
+      const pad = 8, range = max - min || 1;
+
+      ctx.strokeStyle = "#1b232d";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      for (let i = 0; i <= 4; i++) {
+        const y = 18 + i * (h - 36) / 4;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        const val = max - i * range / 4;
+        ctx.fillStyle = "#697485"; ctx.font = "9px Segoe UI";
+        ctx.textAlign = "right"; ctx.fillText(val.toLocaleString("ja-JP", {maximumFractionDigits:0}), w - 4, y - 5);
+      }
+      ctx.setLineDash([]);
+
+      const pts = activeSeries.map((v, i) => ({
+        x: i * w / (activeSeries.length - 1),
+        y: pad + (max - v) / range * (h - pad * 2)
+      }));
+      const gradient = ctx.createLinearGradient(0, 0, 0, h);
+      gradient.addColorStop(0, "rgba(86,223,162,.22)");
+      gradient.addColorStop(1, "rgba(86,223,162,0)");
+      ctx.beginPath(); ctx.moveTo(pts[0].x, h);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = gradient; ctx.fill();
+
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.strokeStyle = "#56dfa2"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      const last = pts[pts.length - 1];
+      ctx.fillStyle = "#56dfa2"; ctx.beginPath(); ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    document.getElementById("ticker").addEventListener("click", e => {
+      const card = e.target.closest(".ticker-card");
+      if (!card) return;
+      document.querySelectorAll(".ticker-card").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      activeMarketIndex = Number(card.dataset.index);
+      activePeriod = "1D";
+      document.querySelectorAll(".period").forEach(b => b.classList.toggle("active", b.dataset.period === "1D"));
+      const m = markets[activeMarketIndex];
+      document.getElementById("assetName").textContent = m.name;
+      document.getElementById("assetCode").textContent = m.code + " / リアルタイム";
+      document.getElementById("assetIcon").textContent = m.icon;
+      document.getElementById("mainPrice").textContent = formatMarketValue(m);
+      const el = document.getElementById("mainChange");
+      el.textContent = Number.isFinite(m.change) ? (m.change >= 0 ? "+" : "") + m.change.toFixed(2) + "%" : "--";
+      el.className = m.change >= 0 ? "positive" : "negative";
+      fetchMarketChart(activeMarketIndex, "1D");
+      openChartDetail(activeMarketIndex);
+    });
+
+    document.querySelectorAll(".period").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".period").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activePeriod = btn.dataset.period;
+      fetchMarketChart(activeMarketIndex, activePeriod);
+    }));
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("ja-JP", { hour12: false });
+      document.getElementById("utcLabel").textContent = "UTC " + now.getUTCHours().toString().padStart(2,"0") + ":" + now.getUTCMinutes().toString().padStart(2,"0");
+    }
+
+    function simulateTick() {
+      markets.forEach(m => {
+        if (!Number.isFinite(m.value) || !Number.isFinite(m.change)) return;
+        const move = (Math.random() - .48) * m.value * .00012;
+        m.value += move;
+        m.change += move / m.value * 100;
+      });
+      renderTicker();
+      const active = document.querySelector(".ticker-card.active");
+      if (active) active.click();
+    }
+
+    async function fetchLiveMarkets() {
+      try {
+        const selectedIndices = getCustomWatchlist().slice(0, 20)
+          .map(code => markets.findIndex(market => market.code === code))
+          .filter(index => index >= 0);
+        const updateIndices = Array.from(new Set([
+          ...Array.from({length: baseMarketCount}, (_, index) => index),
+          ...selectedIndices,
+          activeMarketIndex
+        ]));
+        await Promise.all(updateIndices.map(async i => {
+          const market = markets[i];
+          const response = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbols[i]}?range=1d&interval=5m`, { cache: "no-store" });
+          if (!response.ok) return;
+          const data = await response.json();
+          const result = data.chart?.result?.[0];
+          if (!result?.meta) return;
+          const meta = result.meta;
+          const price = meta.regularMarketPrice ?? meta.previousClose;
+          const previous = meta.chartPreviousClose ?? meta.previousClose;
+          if (typeof price === "number") market.value = price;
+          if (typeof price === "number" && typeof previous === "number") {
+            market.change = ((price - previous) / previous) * 100;
+          }
+          liveChartSeries[i] = (result.indicators?.quote?.[0]?.close || [])
+            .filter(v => typeof v === "number");
+        }));
+        renderTicker();
+        document.querySelectorAll(".ticker-card").forEach(card => card.classList.remove("active"));
+        const active = document.querySelector(`.ticker-card[data-index="${activeMarketIndex}"]`);
+        if (active) {
+          active.classList.add("active");
+          const market = markets[activeMarketIndex];
+          document.getElementById("assetName").textContent = market.name;
+          document.getElementById("assetCode").textContent = market.code + " / リアルタイム";
+          document.getElementById("assetIcon").textContent = market.icon;
+          document.getElementById("mainPrice").textContent = formatMarketValue(market);
+          const change = document.getElementById("mainChange");
+          change.textContent = Number.isFinite(market.change)
+            ? (market.change >= 0 ? "+" : "") + market.change.toFixed(2) + "%"
+            : "--";
+          change.className = market.change >= 0 ? "positive" : "negative";
+          fetchMarketChart(activeMarketIndex, activePeriod);
+        }
+        document.getElementById("marketStatus").textContent = "LIVE";
+      } catch (_) {
+        document.getElementById("marketStatus").textContent = "DEMO";
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", event => {
+      marketSearchTerm = event.target.value.trim().toLowerCase();
+      renderTicker();
+    });
+
+    document.querySelectorAll(".nav-item[data-nav-target]").forEach(button => {
+      button.addEventListener("click", () => {
+        const target = document.getElementById(button.dataset.navTarget);
+        if (!target) return;
+        document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.querySelectorAll(".watch-tab").forEach(tab => tab.addEventListener("click", () => {
+      document.querySelectorAll(".watch-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeWatchCategory = tab.dataset.watchCategory;
+      renderWatch();
+    }));
+
+    document.getElementById("languageSelect").addEventListener("change", event => {
+      setLanguage(event.target.value);
+      if (document.getElementById("chartModal").classList.contains("open")) {
+        const marketIndex = Number(activeMarketIndex);
+        fetchDetailNews(marketIndex);
+        updateDetailUrl(marketIndex, detailPeriod);
+      }
+    });
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+      if (!document.getElementById("chartModal").classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    document.getElementById("settingsOpen").addEventListener("click", () => {
+      renderSettingsAssets();
+      document.getElementById("newsMarkersToggle").checked = newsMarkersEnabled();
+      document.getElementById("settingsModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    });
+    document.getElementById("settingsClose").addEventListener("click", closeSettings);
+    document.getElementById("settingsModal").addEventListener("click", event => {
+      if (event.target.id === "settingsModal") closeSettings();
+    });
+    document.getElementById("newsMarkersToggle").addEventListener("change", event => {
+      const note = document.getElementById("newsMarkersNote");
+      try {
+        localStorage.setItem("market-pulse-show-news-markers", String(event.target.checked));
+        note.textContent = currentLanguage === "ja" ? "このブラウザーに保存しました。" : "Saved in this browser.";
+      } catch (_) {
+        note.textContent = currentLanguage === "ja" ? "設定を保存できませんでした。" : "Could not save this setting.";
+      }
+      if (detailChartData) drawDetailChart(detailChartData);
+    });
+    document.getElementById("settingsAssetList").addEventListener("change", event => {
+      if (event.target.tagName !== "INPUT" || event.target.type !== "checkbox") return;
+      const codes = Array.from(document.querySelectorAll("#settingsAssetList input:checked"))
+        .map(input => input.value);
+      try {
+        saveCustomWatchlist(codes);
+        document.getElementById("settingsWatchNote").textContent = currentLanguage === "ja"
+          ? `${codes.length}銘柄をこのブラウザーに保存しました。`
+          : `${codes.length} assets saved in this browser.`;
+        renderWatch();
+      } catch (_) {
+        document.getElementById("settingsWatchNote").textContent = currentLanguage === "ja"
+          ? "ウォッチリストを保存できませんでした。"
+          : "Could not save the watchlist.";
+      }
+    });
+    document.getElementById("settingsAssetSearch").addEventListener("input", event => {
+      const term = event.target.value.trim().toLowerCase();
+      document.querySelectorAll(".settings-asset-group").forEach(group => {
+        const options = Array.from(group.querySelectorAll(".settings-asset-option"));
+        options.forEach(option => {
+          option.classList.toggle("is-filtered-out", !!term && !option.dataset.search.includes(term));
+        });
+        group.classList.toggle(
+          "is-empty",
+          !options.some(option => !option.classList.contains("is-filtered-out"))
+        );
+      });
+    });
+
+    document.getElementById("watchList").addEventListener("click", event => {
+      const row = event.target.closest(".watch-row");
+      if (!row) return;
+      const index = markets.findIndex(market => market.code === row.dataset.watchCode);
+      if (index >= 0) openChartDetail(index);
+    });
+
+    document.querySelectorAll("[data-detail-period]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-detail-period]").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        detailPeriod = button.dataset.detailPeriod;
+        fetchDetailChart(activeMarketIndex, detailPeriod);
+        updateDetailUrl(activeMarketIndex, detailPeriod);
+      });
+    });
+
+    document.getElementById("detailClose").addEventListener("click", closeChartDetail);
+    document.getElementById("detailShare").addEventListener("click", copyDetailUrl);
+    document.getElementById("commentForm").addEventListener("submit", submitComment);
+    document.getElementById("pollBuy").addEventListener("click", () => submitPoll(activeCommentCode, "buy"));
+    document.getElementById("pollSell").addEventListener("click", () => submitPoll(activeCommentCode, "sell"));
+    document.getElementById("chartModal").addEventListener("click", event => {
+      if (event.target.id === "chartModal") closeChartDetail();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (document.getElementById("settingsModal").classList.contains("open")) closeSettings();
+        else closeChartDetail();
+      }
+    });
+
+    renderTicker();
+    renderWatch();
+    renderSettingsAssets();
+    document.getElementById("newsMarkersToggle").checked = newsMarkersEnabled();
+    setLanguage("ja");
+
+    async function applyInitialDetailRoute() {
+      const route = parseDetailRoute();
+      if (!route) return;
+      const index = markets.findIndex(market => market.code === route.symbol);
+      if (index < 0) return;
+      const languageSelect = document.getElementById("languageSelect");
+      if (route.lang === "en" || route.lang === "ja") {
+        languageSelect.value = route.lang;
+        setLanguage(route.lang);
+      }
+      activeMarketIndex = index;
+      detailPeriod = ["1D", "1W", "1M", "1Y"].includes(route.period) ? route.period : "1D";
+      openChartDetail(index, false, detailPeriod);
+      detailPeriod = ["1D", "1W", "1M", "1Y"].includes(route.period) ? route.period : "1D";
+      if (detailPeriod !== "1D") {
+        document.querySelectorAll("[data-detail-period]").forEach(button => {
+          button.classList.toggle("active", button.dataset.detailPeriod === detailPeriod);
+        });
+        fetchDetailChart(index, detailPeriod);
+        updateDetailUrl(index, detailPeriod, true);
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      const route = parseDetailRoute();
+      if (!route) {
+        closeChartDetail(false);
+      } else {
+        applyInitialDetailRoute();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const route = parseDetailRoute();
+      if (!route) return;
+      const index = markets.findIndex(market => market.code === route.symbol);
+      if (index >= 0) {
+        openChartDetail(index, false, route.period);
+        detailPeriod = ["1D", "1W", "1M", "1Y"].includes(route.period) ? route.period : "1D";
+        document.querySelectorAll("[data-detail-period]").forEach(button => {
+          button.classList.toggle("active", button.dataset.detailPeriod === detailPeriod);
+        });
+        fetchDetailChart(index, detailPeriod);
+      }
+    });
+    updateClock();
+    drawChart();
+    fetchLiveMarkets();
+    setInterval(updateClock, 1000);
+    setInterval(fetchLiveMarkets, 60000);
+    applyInitialDetailRoute();
+    window.addEventListener("resize", () => {
+      drawChart();
+      if (detailChartData && document.getElementById("chartModal").classList.contains("open")) {
+        drawDetailChart(detailChartData);
+      }
+    });
+  </script>
+</body>
+</html>
