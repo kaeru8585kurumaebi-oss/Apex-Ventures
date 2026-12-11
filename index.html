@@ -1,25 +1,169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta
-    name="google-site-verification"
-    content="epK3WylhoefXVxVaJICqjcVpTzXMfJCdXjPOato-ltI"
-  >
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4073105348804006"
-    crossorigin="anonymous"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0a">
+  <meta name="description" content="投資、AI、Web技術の学習記録とツールを共有するApex Ventures。">
   <title>Apex Ventures</title>
+  <style>
+    :root{--bg:#090a0a;--panel:#111313;--text:#f1f3ee;--muted:#9da39d;--line:#2a2d2b;--accent:#b9ff5a}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scrollbar-width:none}
+    html::-webkit-scrollbar{display:none}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}
+    a{color:inherit;text-decoration:none}
+    .shell{max-width:1320px;margin:auto;padding:0 32px}
+    header{height:82px;border-bottom:1px solid var(--line)}
+    nav{height:100%;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:800;letter-spacing:.12em}
+    .brand-mark{width:27px;height:27px;border:1px solid var(--text);display:grid;place-items:center;transform:rotate(45deg)}
+    .brand-mark:after{content:"";width:8px;height:8px;background:var(--accent)}
+    .nav-right{display:flex;align-items:center;gap:26px}
+    .nav-right>a{color:var(--muted);font-size:13px}
+    .lang{border:1px solid var(--line);background:none;color:var(--text);padding:9px 11px;font-size:11px;font-weight:800;cursor:pointer}
+    .hero{min-height:570px;display:grid;grid-template-columns:1fr 380px;align-items:center;border-bottom:1px solid var(--line)}
+    .eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    h1{margin:20px 0 26px;font-size:clamp(64px,8vw,110px);line-height:.88;letter-spacing:-.07em}
+    h1 span{display:block;color:transparent;-webkit-text-stroke:1px #686d68}
+    .market{padding:26px 0 0;border-bottom:1px solid var(--line)}
+    .market-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}
+    .market-title{display:flex;align-items:center;gap:12px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#b9ff5a;box-shadow:0 0 16px #b9ff5a;animation:pulse 1.8s infinite}
+    @keyframes pulse{50%{opacity:.35}}
+    .market-title h2{margin:0;font-size:18px;letter-spacing:-.02em}
+    .market-meta{color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .market-frame{height:420px;border:1px solid var(--line);overflow:hidden;background:#111313}
+    .market-frame .tradingview-widget-container,.market-frame .tradingview-widget-container__widget{height:100%!important}
+    .hero-text{max-width:620px;color:#bdc2bc;font-size:18px;line-height:1.8}
+    .hero-aside{height:380px;border:1px solid var(--line);position:relative;overflow:hidden;background:radial-gradient(circle at 65% 55%,#262b27 0,#151816 32%,#0d0f0e 72%)}
+    .orbit{position:absolute;width:330px;height:330px;border:1px solid #343936;border-radius:50%;right:-85px;bottom:-55px}
+    .orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #343936;border-radius:50%}
+    .orbit:before{inset:48px}.orbit:after{inset:98px;background:#b9ff5a08}
+    .axis-x,.axis-y{position:absolute;background:#343936}.axis-x{height:1px;width:100%;top:55%;left:0}.axis-y{width:1px;height:100%;top:0;left:50%}
+    .aside-label{position:absolute;left:20px;bottom:18px;color:#7d837e;font:10px monospace}
+    section{padding:92px 0;border-bottom:1px solid var(--line)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:32px}
+    .section-index{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.16em}
+    h2{margin:10px 0 0;font-size:clamp(38px,5vw,64px);line-height:1;letter-spacing:-.05em}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+    .card{min-height:250px;padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+    .card:hover{background:var(--panel)}
+    .card-label{color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .card h3{margin:40px 0 10px;font-size:23px;letter-spacing:-.03em}
+    .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    .card-link{display:inline-flex;align-items:center;gap:12px;margin-top:24px;color:var(--accent);font-size:12px;font-weight:800}
+    .insights{grid-template-columns:repeat(2,1fr)}
+    .insights .card{min-height:220px}
+    .about{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
+    .about p{max-width:590px;margin:0;color:#b1b6b1;font-size:17px;line-height:1.8}
+    .about-link{justify-self:end;border:1px solid var(--line);padding:34px 38px;min-width:280px;display:flex;justify-content:space-between}
+    footer{min-height:150px;display:flex;align-items:flex-start;justify-content:space-between;padding-top:38px;color:#7e847f;font-size:11px}
+    .disclaimer{max-width:760px;line-height:1.8}
+    @media(max-width:900px){.shell{padding:0 20px}.market{padding-top:20px}.market-head{align-items:start}.market-meta{max-width:150px;text-align:right}.market-frame{height:360px}.hero{grid-template-columns:1fr;padding:48px 0}.hero-aside{height:300px;margin-top:36px}.grid{grid-template-columns:1fr}.insights{grid-template-columns:1fr}.about{grid-template-columns:1fr}.about-link{justify-self:stretch}footer{gap:20px;flex-direction:column}.nav-right>a{display:none}}
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Apex Ventures</h1>
-    <p>Building tools for investing, AI, and the web.</p>
-    <p>株式市場の分析や投資アイデアを紹介するサイトですよ。</p>
-    <p></p>
-    <p><a href="/Apex-Ventures/">サイトを開く</a></p>
-  </main>
+  <div class="shell">
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="index.html"><span class="brand-mark"></span><span>APEX VENTURES</span></a>
+        <div class="nav-right">
+          <a href="#tools" data-i18n="navTools">Tools</a>
+          <a href="#insights" data-i18n="navInsights">Insights</a>
+          <a href="#about" data-i18n="navAbout">About</a>
+          <button class="lang" type="button" aria-label="Switch to Japanese">JP</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="market" aria-label="All-country investment market chart">
+        <div class="market-head">
+          <div class="market-title"><span class="live-dot"></span><h2 data-i18n="marketTitle">オルカン参考チャート</h2></div>
+          <span class="market-meta" data-i18n="marketMeta">VT / REAL-TIME MARKET DATA</span>
+        </div>
+        <div class="market-frame">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="eyebrow">Learning journal &amp; tools</div>
+          <h1>APEX<span>Ventures</span></h1>
+          <p class="hero-text" data-i18n="intro">Apex Venturesは、投資、AI、Web技術に関する学習記録、ツール、考察を共有するサイトです。</p>
+        </div>
+        <div class="hero-aside" aria-hidden="true"><div class="axis-x"></div><div class="axis-y"></div><div class="orbit"></div><span class="aside-label">INVESTING / AI / WEB</span></div>
+      </section>
+
+      <section id="tools">
+        <div class="section-head"><div><span class="section-index">01</span><h2 data-i18n="toolsTitle">Tools</h2></div></div>
+        <div class="grid">
+          <a class="card" href="compound.html"><div><span class="card-label" data-i18n="calculator">Calculator</span><h3 data-i18n="compound">Compound Interest Calculator</h3><p data-i18n="compoundDesc">手入力した金額と期間から複利計算を確認します。</p></div><span class="card-link" data-i18n="open">Open <b>↗</b></span></a>
+          <a class="card" href="profit.html"><div><span class="card-label" data-i18n="calculator">Calculator</span><h3 data-i18n="profit">Profit &amp; Loss Calculator</h3><p data-i18n="profitDesc">取得額と売却額から損益を確認します。</p></div><span class="card-link" data-i18n="open">Open <b>↗</b></span></a>
+          <a class="card" href="portfolio.html"><div><span class="card-label" data-i18n="calculator">Calculator</span><h3 data-i18n="portfolio">Portfolio Allocation Calculator</h3><p data-i18n="portfolioDesc">資産配分と比率をシンプルに整理します。</p></div><span class="card-link" data-i18n="open">Open <b>↗</b></span></a>
+        </div>
+      </section>
+
+      <section id="insights">
+        <div class="section-head"><div><span class="section-index">02</span><h2 data-i18n="insightsTitle">Insights</h2></div></div>
+        <div class="grid insights">
+          <a class="card" href="books.html"><div><span class="card-label" data-i18n="notes">Notes</span><h3 data-i18n="books">Investment Book Notes</h3><p data-i18n="booksDesc">投資関連の本から学んだ考えや気づきを記録します。</p></div><span class="card-link" data-i18n="read">Read <b>↗</b></span></a>
+          <a class="card" href="blog.html"><div><span class="card-label" data-i18n="journal">Journal</span><h3 data-i18n="blog">Learning Journal</h3><p data-i18n="blogDesc">投資、AI、Web開発の学習と振り返りを継続的に記録します。</p></div><span class="card-link" data-i18n="read">Read <b>↗</b></span></a>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="about"><div><span class="section-index">03</span><h2 data-i18n="aboutTitle">About</h2><p data-i18n="aboutText">事実ベースを重視し、学習の過程や考察を共有します。投資助言や売買推奨は行わず、経験に基づく記録として掲載します。</p></div><a class="about-link" href="disclaimer.html"><span data-i18n="disclaimer">Disclaimer</span><span>↗</span></a></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 Apex Ventures</span>
+      <p class="disclaimer" data-i18n="footerDisclaimer">このサイトの内容は情報提供および学習目的です。投資助言ではなく、投資判断は利用者自身の責任で行ってください。</p>
+    </footer>
+  </div>
+
+  <script>
+    const translations={
+      ja:{marketTitle:"オルカン参考チャート",marketMeta:"VT / リアルタイム市場データ",navTools:"ツール",navInsights:"考察",navAbout:"About",eyebrow:"学習記録・ツール",intro:"Apex Venturesは、投資、AI、Web技術に関する学習記録、ツール、考察を共有するサイトです。",toolsTitle:"Tools",insightsTitle:"Insights",aboutTitle:"About",calculator:"計算ツール",compound:"複利計算ツール",compoundDesc:"手入力した金額と期間から複利計算を確認します。",profit:"損益計算ツール",profitDesc:"取得額と売却額から損益を確認します。",portfolio:"ポートフォリオ配分計算ツール",portfolioDesc:"資産配分と比率をシンプルに整理します。",open:"開く",notes:"読書メモ",journal:"学習記録",books:"投資本の読書メモ",booksDesc:"投資関連の本から学んだ考えや気づきを記録します。",blog:"学習ジャーナル",blogDesc:"投資、AI、Web開発の学習と振り返りを継続的に記録します。",read:"読む",aboutText:"事実ベースを重視し、学習の過程や考察を共有します。投資助言や売買推奨は行わず、経験に基づく記録として掲載します。",disclaimer:"免責事項",footerDisclaimer:"このサイトの内容は情報提供および学習目的です。投資助言ではなく、投資判断は利用者自身の責任で行ってください。"},
+      en:{marketTitle:"All-Country Reference Chart",marketMeta:"VT / REAL-TIME MARKET DATA",navTools:"Tools",navInsights:"Insights",navAbout:"About",eyebrow:"Learning journal & tools",intro:"Apex Ventures shares learning notes, tools, and insights about investing, AI, and web technology.",toolsTitle:"Tools",insightsTitle:"Insights",aboutTitle:"About",calculator:"Calculator",compound:"Compound Interest Calculator",compoundDesc:"Explore compound growth from numbers you enter.",profit:"Profit & Loss Calculator",profitDesc:"Review profit or loss from purchase and sale values.",portfolio:"Portfolio Allocation Calculator",portfolioDesc:"Organize asset allocation and percentages.",open:"Open",notes:"Notes",journal:"Journal",books:"Investment Book Notes",booksDesc:"Notes and takeaways from books about investing.",blog:"Learning Journal",blogDesc:"Ongoing learning records about investing, AI, and web development.",read:"Read",aboutText:"We prioritize facts and share the learning process and personal observations. This is not investment advice or a recommendation to trade.",disclaimer:"Disclaimer",footerDisclaimer:"The content on this website is provided for informational and educational purposes only and does not constitute investment advice. All investment decisions should be made at your own risk."}
+    };
+    const button=document.querySelector(".lang");
+    let language=localStorage.getItem("apex-language")==="en"?"en":"ja";
+    function setLanguage(lang){
+      language=lang;document.documentElement.lang=lang;
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[lang][key])el.textContent=translations[lang][key]});
+      button.textContent=lang==="ja"?"EN":"JP";button.setAttribute("aria-label",lang==="ja"?"Switch to English":"日本語に切り替え");localStorage.setItem("apex-language",lang);
+    }
+    button.addEventListener("click",()=>setLanguage(language==="ja"?"en":"ja"));setLanguage(language);
+
+    const tradingViewScript=document.createElement("script");
+    tradingViewScript.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    tradingViewScript.async=true;
+    tradingViewScript.textContent=JSON.stringify({
+      autosize:true,
+      symbol:"AMEX:VT",
+      interval:"D",
+      timezone:"Asia/Tokyo",
+      theme:"dark",
+      style:"1",
+      locale:"ja",
+      backgroundColor:"rgba(17,19,19,1)",
+      gridColor:"rgba(42,45,43,0.55)",
+      hide_top_toolbar:false,
+      hide_legend:false,
+      allow_symbol_change:true,
+      save_image:false,
+      calendar:false
+    });
+    document.querySelector(".tradingview-widget-container").appendChild(tradingViewScript);
+  </script>
 </body>
 </html>
+
 
      
